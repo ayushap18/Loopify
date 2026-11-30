@@ -6,28 +6,40 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <div class="brand"><span aria-hidden="true">◉</span> Loopify</div>
-    <button id="soundToggle" aria-pressed="false">Pad sound · off</button>
-  </header>
+  <header><div class="brand"><span class="mark" aria-hidden="true">∿</span>Loopify</div><button id="soundToggle" aria-pressed="false">Pad sound · off</button></header>
   <main>
     <section class="display" aria-labelledby="trackInfo">
-      <div class="strip"><span>SPOTIFY / DECK A</span><span id="accountStatus" role="status">Not connected</span></div>
-      <h1 id="trackInfo">Connect your deck</h1>
-      <div id="wave" aria-hidden="true"></div>
-      <div class="actions"><button id="btnConnect">Connect Spotify</button><button id="btnRefreshTrack" disabled>Refresh track</button></div>
+      <div class="strip"><span>Spotify</span><span id="accountStatus" role="status">Not connected</span></div>
+      <div class="release"><div class="sleeve" aria-hidden="true"><img id="cover" alt="" hidden></div><div><h1 id="trackInfo">Connect your deck</h1><p id="artist">Select a track in Spotify</p></div></div>
+      <div class="ruler" aria-label="Track cue positions"><span id="playhead" hidden></span><span id="range"></span><span id="cueIn" role="slider" tabindex="0" aria-label="Loop start" aria-valuemin="0" hidden></span><span id="cueOut" role="slider" tabindex="0" aria-label="Loop end" aria-valuemin="0" hidden></span></div>
+      <div class="scale"><span id="elapsed">0:00.0</span><span id="trackLength">–:––</span></div>
+      <div class="pads cues">
+        <button id="btnSetStart" disabled><span>Set start</span><strong id="startVal">—</strong></button>
+        <button id="btnSetEnd" disabled><span>Set end</span><strong id="endVal">—</strong></button>
+        <div class="length"><span>Length</span><strong id="durVal">—</strong></div>
+      </div>
+      <div class="source"><button id="playPause" disabled>Play</button><button id="btnConnect">Connect Spotify</button><button id="btnRefreshTrack" disabled>Refresh track</button></div>
+    </section>
+    <section class="mixer" aria-label="Stereo output">
+      <div class="mixhead"><h2>Stereo output</h2><button id="mixToggle" aria-pressed="false">Enable mixer</button></div>
+      <div class="channels">
+        <label>Left <output id="leftValue">100%</output><input type="range" id="left" min="0" max="100" value="100" disabled></label>
+        <label>Right <output id="rightValue">100%</output><input type="range" id="right" min="0" max="100" value="100" disabled></label>
+      </div>
+      <small id="mixStatus" role="status"></small>
     </section>
     <fieldset id="playerArea" disabled>
-      <legend>Performance pads</legend>
-      <div class="pads">
-        <button id="btnSuggest"><i>✦</i>Auto cue</button>
-        <button id="btnSetStart"><i>↤</i>Set start</button>
-        <button id="btnSetEnd"><i>↦</i>Set end</button>
-        <button id="btnStartLoop"><i>▶</i>Start loop</button>
-        <button id="btnStopLoop" disabled><i>■</i>Stop loop</button>
-        <button id="btnSaveLoop"><i>＋</i>Save loop</button>
+      <legend>Loop editor</legend>
+      <div class="padhead"><span id="transportStatus" role="status">Deck idle</span><button id="btnSuggest">Auto cue</button></div>
+      <div class="pads transport">
+        <button id="btnStartLoop"><i aria-hidden="true">▶</i> Start loop</button>
+        <button id="btnStopLoop" disabled><i aria-hidden="true">■</i> Stop</button>
+        <button id="btnSaveLoop"><i aria-hidden="true">＋</i> Save cut</button>
       </div>
-      <div class="times"><div>Start<strong id="startVal">—</strong></div><div>End<strong id="endVal">—</strong></div><div>Duration<strong id="durVal">—</strong></div></div>
+      <section id="trackCuts" hidden><h2>Cuts in this track</h2>
+        <div id="cutList"></div>
+        <div class="actions"><button id="playCuts">Play cuts</button><button id="newCut" hidden>New cut</button></div>
+      </section>
       <div class="actions"><button id="btnOpenLibrary" aria-expanded="false" aria-controls="libraryArea">Loop library</button><button id="btnCreatePlaylist">Export to playlist</button></div>
     </fieldset>
     <section id="libraryArea" hidden><h2>Saved loops</h2><ul id="loopList"></ul><p id="emptyLibrary">Your saved loops appear here.</p><div class="actions"><button id="btnPlayMashup">Play Mashup</button><button id="btnClearLibrary">Clear Library</button></div></section>

@@ -1,12 +1,3 @@
-// A decorative waveform on the deck display.
-const wave = document.getElementById('wave');
-for (let index = 0; index < 72; index++) {
-  const bar = document.createElement('span');
-  const envelope = Math.abs(Math.sin(index * 0.16) * Math.cos(index * 0.41));
-  bar.style.height = Math.round(3 + 24 * envelope) + 'px';
-  wave.appendChild(bar);
-}
-
 const soundToggle = document.getElementById('soundToggle');
 let padSound = false;
 let audioContext;
@@ -22,22 +13,24 @@ chrome.storage.local.get('loopify_pad_sound').then(data => {
   showSoundPreference(data.loopify_pad_sound === true);
 });
 
-function playPad(button) {
+function playPad(button, pressed = false) {
   if (!padSound || !button.matches('button:enabled') || audioContext?.state !== 'running') return;
   const now = audioContext.currentTime;
-  if (now - lastTone < 0.1) return;
+  if (!pressed && now - lastTone < 0.14) return;
   lastTone = now;
-  const notes = [261.63, 329.63, 392, 523.25, 493.88, 440];
+  const notes = [293.66, 392, 440, 220, 523.25];
   const pad = Array.from(document.querySelectorAll('.pads button')).indexOf(button);
   const osc = audioContext.createOscillator();
   const gain = audioContext.createGain();
+  osc.type = pressed ? 'triangle' : 'sine';
+  const end = now + (pressed ? 0.085 : 0.045);
   osc.frequency.value = notes[Math.max(0, pad)];
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.045, now + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+  gain.gain.exponentialRampToValueAtTime(pressed ? 0.034 : 0.015, now + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001, end);
   osc.connect(gain).connect(audioContext.destination);
   osc.start(now);
-  osc.stop(now + 0.14);
+  osc.stop(end + 0.005);
 }
 
 soundToggle.addEventListener('click', () => {
@@ -55,8 +48,7 @@ async function unlockAudio() {
 document.addEventListener('pointerdown', unlockAudio);
 document.addEventListener('keydown', unlockAudio);
 for (const pad of document.querySelectorAll('.pads button')) {
-  pad.querySelector('i').setAttribute('aria-hidden', 'true');
   pad.addEventListener('pointerenter', () => playPad(pad));
   pad.addEventListener('focus', () => playPad(pad));
-  pad.addEventListener('click', () => playPad(pad));
+  pad.addEventListener('click', () => playPad(pad, true));
 }

@@ -2,8 +2,15 @@
   "manifest_version": 3,
   "name": "Loopify for Spotify",
   "version": "1.0.1",
-  "description": "Loopify — select, loop and build mashup playlists from short musical lines in Spotify (requires Premium).",
-  "permissions": ["storage", "identity", "scripting", "activeTab"],
+  "description": "Loopify \u2014 select, loop and build mashup playlists from short musical lines in Spotify (requires Premium).",
+  "permissions": [
+    "storage",
+    "identity",
+    "scripting",
+    "activeTab",
+    "offscreen",
+    "tabCapture"
+  ],
   "host_permissions": [
     "https://api.spotify.com/*",
     "https://accounts.spotify.com/*",
@@ -23,8 +30,13 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://open.spotify.com/*"],
-      "js": ["content.js"]
+      "matches": [
+        "https://open.spotify.com/*"
+      ],
+      "js": [
+        "content.js"
+      ]
     }
-  ]
+  ],
+  "minimum_chrome_version": "116"
 }
