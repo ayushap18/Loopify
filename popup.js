@@ -54,7 +54,9 @@ async function init() {
   token = await getToken();
   if (token) {
     $('#accountStatus').textContent = 'Connected';
-    $('#playerArea').hidden = false;
+    $('#playerArea').disabled = false;
+    btnRefreshTrack.disabled = false;
+    btnConnect.textContent = 'Reconnect Spotify';
     injectPlayerScript(token);
     await refreshCurrentTrack();
     loadLibrary();
@@ -68,7 +70,9 @@ btnConnect.addEventListener('click', async () => {
   if (resp?.ok) {
     token = resp.tokens.access_token;
     $('#accountStatus').textContent = 'Connected';
-    $('#playerArea').hidden = false;
+    $('#playerArea').disabled = false;
+    btnRefreshTrack.disabled = false;
+    btnConnect.textContent = 'Reconnect Spotify';
     injectPlayerScript(token);
     await refreshCurrentTrack();
     loadLibrary();
@@ -204,13 +208,10 @@ btnSaveLoop.addEventListener('click', async () => {
 });
 
 btnOpenLibrary.addEventListener('click', () => {
-  const isHidden = $('#libraryArea').hidden;
-  $('#libraryArea').hidden = !isHidden;
-  if (!isHidden) {
-    $('#libraryArea').hidden = true;
-  } else {
-    renderLibrary();
-  }
+  const library = $('#libraryArea');
+  library.hidden = !library.hidden;
+  btnOpenLibrary.setAttribute('aria-expanded', String(!library.hidden));
+  if (!library.hidden) renderLibrary();
 });
 
 btnCreatePlaylist.addEventListener('click', async () => {
@@ -245,6 +246,9 @@ async function loadLibrary() {
 
 function renderLibrary() {
   loopListEl.innerHTML = '';
+  $('#emptyLibrary').hidden = savedLoops.length > 0;
+  btnClearLibrary.disabled = savedLoops.length === 0;
+  btnPlayMashup.disabled = savedLoops.length === 0 && !mashupPlaying;
   savedLoops.forEach(l => {
     const li = document.createElement('li');
     li.textContent = `${l.name} — ${l.artists.join(', ')} [${l.start.toFixed(2)}s -> ${l.end.toFixed(2)}s]`;

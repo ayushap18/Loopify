@@ -1,59 +1,39 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Loopify</title>
+  <meta charset="utf-8">
+  <title>Loopify · DJ deck</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="app">
-    <header>
-      <img src="icons/logo.png" alt="Loopify Logo" id="logo" />
-      <h1>Loopify</h1>
-      <div id="accountStatus">Not connected</div>
-    </header>
-
-    <section id="controls">
-      <button id="btnConnect">Connect Spotify</button>
-      <button id="btnRefreshTrack">Refresh Current Track</button>
+  <header>
+    <div class="brand"><span aria-hidden="true">◉</span> Loopify</div>
+    <button id="soundToggle" aria-pressed="false">Pad sound · off</button>
+  </header>
+  <main>
+    <section class="display" aria-labelledby="trackInfo">
+      <div class="strip"><span>SPOTIFY / DECK A</span><span id="accountStatus" role="status">Not connected</span></div>
+      <h1 id="trackInfo">Connect your deck</h1>
+      <div id="wave" aria-hidden="true"></div>
+      <div class="actions"><button id="btnConnect">Connect Spotify</button><button id="btnRefreshTrack" disabled>Refresh track</button></div>
     </section>
-
-    <section id="playerArea" class="card" hidden>
-      <div id="trackInfo" class="muted">Track info</div>
-
-      <div class="row">
-        <button id="btnSuggest">Auto-suggest loop</button>
-        <button id="btnSetStart">Set Start (current pos)</button>
-        <button id="btnSetEnd">Set End (current pos)</button>
+    <fieldset id="playerArea" disabled>
+      <legend>Performance pads</legend>
+      <div class="pads">
+        <button id="btnSuggest"><i>✦</i>Auto cue</button>
+        <button id="btnSetStart"><i>↤</i>Set start</button>
+        <button id="btnSetEnd"><i>↦</i>Set end</button>
+        <button id="btnStartLoop"><i>▶</i>Start loop</button>
+        <button id="btnStopLoop" disabled><i>■</i>Stop loop</button>
+        <button id="btnSaveLoop"><i>＋</i>Save loop</button>
       </div>
-      <div class="row small">
-        <label>Start: <span id="startVal">-</span></label>
-        <label>End: <span id="endVal">-</span></label>
-        <label>Dur: <span id="durVal">-</span></label>
-      </div>
-
-      <div class="row">
-        <button id="btnStartLoop">Start Loop</button>
-        <button id="btnStopLoop" disabled>Stop Loop</button>
-        <button id="btnSaveLoop">Save Loop</button>
-      </div>
-
-      <div class="row">
-        <button id="btnCreatePlaylist">Create Spotify Playlist from Saved Loops</button>
-        <button id="btnOpenLibrary">Open Loop Library</button>
-      </div>
-
-      <div id="log" class="log"></div>
-    </section>
-
-    <section id="libraryArea" class="card" hidden>
-      <h3>Saved Loops</h3>
-      <ul id="loopList"></ul>
-  <button id="btnPlayMashup">Play Mashup</button>
-  <button id="btnClearLibrary">Clear Library</button>
-    </section>
-
-  </div>
+      <div class="times"><div>Start<strong id="startVal">—</strong></div><div>End<strong id="endVal">—</strong></div><div>Duration<strong id="durVal">—</strong></div></div>
+      <div class="actions"><button id="btnOpenLibrary" aria-expanded="false" aria-controls="libraryArea">Loop library</button><button id="btnCreatePlaylist">Export to playlist</button></div>
+    </fieldset>
+    <section id="libraryArea" hidden><h2>Saved loops</h2><ul id="loopList"></ul><p id="emptyLibrary">Your saved loops appear here.</p><div class="actions"><button id="btnPlayMashup">Play Mashup</button><button id="btnClearLibrary">Clear Library</button></div></section>
+    <div id="log" role="log" aria-live="polite"></div>
+  </main>
+  <script src="deck.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
