@@ -41,8 +41,8 @@ body { margin: 0; overflow-x: clip; }
 .site-header { position: relative; z-index: 2; border-bottom: 1px solid var(--line); }
 .site-header nav { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--paper); font: 700 1.75rem/.85 Barlow, sans-serif; letter-spacing: .03em; text-transform: uppercase; text-decoration: none; }
-.nav-links, footer div { display: flex; gap: clamp(.8rem, 2.7vw, 2.5rem); }
-.nav-links a, footer div a, .nav-install { color: var(--dim); text-decoration: none; font: .8rem/1.25 var(--mono); text-transform: uppercase; }
+.nav-links, .footer-links { display: flex; gap: clamp(.8rem, 2.7vw, 2.5rem); }
+.nav-links a, .footer-links a, .nav-install { color: var(--dim); text-decoration: none; font: .8rem/1.25 var(--mono); text-transform: uppercase; }
 .nav-install { color: var(--accent); border: 1px solid #98523b; padding: .5rem .7rem; white-space: nowrap; }
 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .skip { position: absolute; top: 0; left: -999px; background: #100f0d; padding: 1rem; z-index: 3; }
@@ -123,7 +123,22 @@ details p { margin-top: .65rem; }
 .commits li { list-style: none; border-top: 1px solid var(--line); padding: .5rem 0; }
 .commits a { color: var(--paper); display: block; overflow-wrap: anywhere; }
 .commit-meta { color: var(--dim); font-size: .76rem; }
-footer.shell { display: flex; justify-content: space-between; align-items: center; padding-block: 1.25rem; border-top: 1px solid var(--line); gap: 1rem; }
+.site-footer {
+  display: grid;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding-block: clamp(1.35rem, 4vw, 3rem) 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.footer-brand {
+  display: grid;
+  grid-template-columns: 1fr 5fr;
+  align-items: center;
+  gap: clamp(.5rem, 2vw, 1.5rem);
+  width: min(100%, 48rem);
+  justify-self: center;
+}
+.footer-brand img { display: block; width: 100%; height: auto; }
+.footer-links { justify-content: center; flex-wrap: wrap; }
 
 @media (max-width: 960px) {
   .shell { width: calc(100% - 3rem); }
@@ -137,7 +152,7 @@ footer.shell { display: flex; justify-content: space-between; align-items: cente
 @media (max-width: 720px) {
   .shell { width: calc(100% - 2rem); }
   .site-header nav { min-height: 58px; gap: .55rem; }
-  .nav-links, footer div { gap: .8rem; }
+  .nav-links, .footer-links { gap: .8rem; }
   .nav-install, .nav-workflow { display: none; }
   .hero { min-height: 0; padding-top: clamp(190px, 47vw, 285px); }
   .hero-photo { inset: 0 -1rem auto; height: clamp(310px, 74vw, 450px); }
@@ -156,7 +171,6 @@ footer.shell { display: flex; justify-content: space-between; align-items: cente
 @media (max-width: 365px) {
   h1 { font-size: 3.78rem; }
   .nav-source { display: none; }
-  footer.shell { align-items: flex-start; flex-direction: column; }
 }
 
 /* Session deck */
