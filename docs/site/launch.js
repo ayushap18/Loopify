@@ -8,12 +8,22 @@ const sessions = {
 const deck = get('demo');
 const canvas = get('wave');
 const ctx = canvas.getContext('2d');
+const detailWave = get('detail-wave');
+const detailContext = detailWave.getContext('2d');
+const detailScope = get('detail-scope');
 const seek = get('seek');
 const play = get('play');
 const loop = get('loop');
 const setIn = get('set-in');
 const setOut = get('set-out');
 const status = get('demo-status');
+const loopLength = get('loop-length');
+const loopMode = get('loop-mode');
+const audioState = get('audio-state');
+const signalLevel = get('signal-level');
+const signalDb = get('signal-db');
+const lesson = get('demo-lesson');
+const lessonSteps = [...lesson.querySelectorAll('li')];
 const cues = [...document.querySelectorAll('.cue')];
 const flags = [get('cue-flag-1'), get('cue-flag-2')];
 const buttons = [...document.querySelectorAll('.session-button')];
@@ -55,7 +65,7 @@ function stamp(value) {
   return Math.floor(hundredths / 6000) + ':' + ((hundredths % 6000) / 100).toFixed(2).padStart(5, '0');
 }
 
-function draw(time) {
+function draw(time, canvas, ctx) {
   if (!ctx) return;
   const { width, height } = canvas.getBoundingClientRect();
   if (!width || !height) return;
@@ -84,8 +94,10 @@ function draw(time) {
   }
   ctx.fillStyle = '#ff764e';
   for (const marker of [beats.in, beats.out]) ctx.fillRect(Math.min(width - 1, x(marker)), 0, 1, height);
-  ctx.fillStyle = '#f4f3e9';
-  ctx.fillRect(Math.min(width - 2, x(time)), 0, 2, height);
+  if (time !== null) {
+    ctx.fillStyle = '#f4f3e9';
+    ctx.fillRect(Math.min(width - 2, x(time)), 0, 2, height);
+  }
 }
 
 function setText(element, text) {
@@ -112,6 +124,9 @@ function renderTimeline() {
     setText(flags[index], label);
   }
   loop.setAttribute('aria-pressed', String(repeating));
+  setText(loopLength, (beats.out - beats.in).toFixed(2) + ' s');
+  setText(loopMode, repeating ? 'Repeat on' : 'Repeat off');
+  loopMode.dataset.repeat = String(repeating);
   const hasSaved = saved.has(sessionKey);
   get('recall-demo').hidden = !hasSaved;
   get('cue-saved').hidden = !hasSaved;
@@ -122,23 +137,41 @@ function renderFrame() {
   seek.value = time;
   seek.setAttribute('aria-valuetext', stamp(time));
   setText(get('time'), stamp(time));
-  let level = 0;
-  if (source) {
-    if (reducedMotion.matches) level = 28;
-    else {
-      analyser.getFloatTimeDomainData(samples);
-      const rms = Math.sqrt(samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length);
-      level = Math.min(100, rms * 550);
-    }
+  renderSignal();
+  draw(time, canvas, ctx);
+}
+
+function renderSignal() {
+  let db = -Infinity;
+  if (source && !reducedMotion.matches) {
+    analyser.getFloatTimeDomainData(samples);
+    const meanSquare = samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length;
+    db = 10 * Math.log10(meanSquare);
   }
-  get('signal-level').style.setProperty('--level', Math.round(level) + '%');
-  draw(time);
+  const level = Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+  signalLevel.style.setProperty('--level', Math.round(level) + '%');
+  setText(signalDb, Number.isFinite(db) ? db.toFixed(1).replace('-', '−') : '—');
+}
+
+function renderCutDetail() {
+  const duration = buffer?.duration ?? 16;
+  setText(get('detail-track'), session.title);
+  setText(get('detail-in'), stamp(beats.in));
+  setText(get('detail-out'), stamp(beats.out));
+  setText(get('detail-length'), (beats.out - beats.in).toFixed(2) + ' s');
+  detailScope.style.setProperty('--cut-in', (100 * beats.in / duration) + '%');
+  detailScope.style.setProperty('--cut-out', (100 * beats.out / duration) + '%');
+  detailWave.hidden = !buffer || !detailContext;
+  detailScope.classList.toggle('has-wave', !detailWave.hidden);
+  if (!detailWave.hidden) draw(null, detailWave, detailContext);
 }
 
 function render() {
   renderTimeline();
+  renderCutDetail();
   renderFrame();
   setText(get('play-label'), source ? 'Pause' : 'Play');
+  setText(audioState, source ? 'Playing' : buffer ? 'Paused' : 'Standby');
   play.dataset.playing = String(Boolean(source));
   deck.dataset.playing = play.dataset.playing;
 }
@@ -193,12 +226,20 @@ function edit(change) {
 function showGuide(step) {
   guideStep = step;
   const node = get('demo-guide');
-  node.hidden = step === null;
-  if (step === null) return;
+  if (step === null) {
+    lesson.hidden = true;
+    return;
+  }
+  for (const [index, item] of lessonSteps.entries()) {
+    if (index === step) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+    item.classList.toggle('is-complete', index < step);
+  }
+  lesson.hidden = false;
   const steps = [
-    '1 of 3 · Press Play and listen to the first phrase.',
-    '2 of 3 · Select ' + session.cues[1][0] + ' to hear the next phrase on repeat.',
-    '3 of 3 · Move an IN or OUT marker. You can also scrub, then press Set in or Set out.',
+    'Press Play and listen to the first phrase.',
+    'Select ' + session.cues[1][0] + ' to hear the next phrase on repeat.',
+    'Move an IN or OUT marker. You can also scrub, then press Set in or Set out.',
     'Loop adjusted. Save the demo cue to recall it in this visit, or reset the demo and try again.',
   ];
   setText(node, steps[step]);
@@ -352,7 +393,9 @@ get('reset-demo').addEventListener('click', () => {
   status.textContent = 'Demo reset. Press Play to hear the loop.';
 });
 
-new ResizeObserver(render).observe(canvas);
+const displayResize = new ResizeObserver(render);
+displayResize.observe(canvas);
+displayResize.observe(detailScope);
 
 function computePeaks(input) {
   const channel = input.getChannelData(0);

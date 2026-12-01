@@ -12,8 +12,8 @@
   <link rel="icon" href="site/mark.png?v=monogram">
   <link rel="preload" as="image" href="site/studio-portrait.webp">
   <link rel="stylesheet" href="site/pico.min.css">
-  <link rel="stylesheet" href="site/launch.css?v=sessions">
-  <script src="site/launch.js?v=sessions" type="module"></script>
+  <link rel="stylesheet" href="site/launch.css?v=studio-workflow">
+  <script src="site/launch.js?v=studio-workflow" type="module"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -29,6 +29,13 @@
       <div class="hero-photo" aria-hidden="true">
         <img src="site/studio-portrait.webp" alt="" width="1400" height="933" fetchpriority="high">
       </div>
+      <div class="sleeve-art" aria-hidden="true">
+        <div class="sleeve-label">
+          <div class="sleeve-caption"><span>LOOPIFY</span><span>A / B</span></div>
+          <div class="sleeve-grooves"><b>A</b></div>
+        </div>
+        <div class="cue-tape"><span>IN</span><i></i><span>OUT</span></div>
+      </div>
       <div class="intro">
         <p class="eyebrow"><span></span> Practice deck for Chrome</p>
         <h1 id="hero-title"><span>Hear that</span> <span>part <em>again.</em></span></h1>
@@ -41,7 +48,10 @@
       </div>
     </section>
     <section id="demo" class="deck" aria-labelledby="demo-title">
-      <div class="deck-strip"><span>INTERACTIVE DEMO</span><span id="audio-state">WEB AUDIO <i aria-hidden="true"></i></span></div>
+      <div class="deck-strip">
+        <div class="deck-identity"><img src="site/mark.png?v=monogram" width="24" height="24" alt=""><span>Loopify <strong>Practice deck</strong></span></div>
+        <span class="deck-state"><i aria-hidden="true"></i><span id="audio-state">Standby</span></span>
+      </div>
       <div class="deck-body">
         <div class="track">
           <div class="demo-sleeve">
@@ -56,7 +66,11 @@
         <div class="monitor">
           <div class="monitor-head">
             <div class="time"><span id="time">0:02.00</span><small>/ <span id="duration">0:16.00</span></small></div>
-            <div class="signal-meter" aria-hidden="true"><span>LEVEL</span><span id="signal-level"></span></div>
+            <div class="signal-meter" aria-hidden="true">
+              <span class="meter-caption">RMS <span id="signal-db">—</span> dBFS</span>
+              <span id="signal-level"></span>
+              <span class="meter-scale"><span>−60</span><span>−40</span><span>−20</span><span>0</span></span>
+            </div>
           </div>
           <div class="scope">
             <canvas id="wave" aria-hidden="true"></canvas>
@@ -65,6 +79,10 @@
             <button id="handle-in" class="boundary" type="button" role="slider" aria-label="Loop in" aria-valuemin="0" aria-valuemax="5.85" aria-valuenow="2" disabled>IN</button>
             <button id="handle-out" class="boundary" type="button" role="slider" aria-label="Loop out" aria-valuemin="2.15" aria-valuemax="16" aria-valuenow="6" disabled>OUT</button>
             <div class="ruler" aria-hidden="true"><span>00:00</span><span>00:04</span><span>00:08</span><span>00:12</span><span>00:16</span></div>
+          </div>
+          <div class="loop-readout">
+            <span>Cut length <span id="loop-length">4.00 s</span></span>
+            <span id="loop-mode" data-repeat="true">Repeat on</span>
           </div>
         </div>
         <div class="deck-controls">
@@ -99,18 +117,60 @@
           <button id="reset-demo" class="secondary outline" type="button" disabled>Reset demo</button>
           <a class="text-link" href="guide.html#download">Download &amp; install</a>
         </div>
-        <p id="demo-guide" class="guide-note" role="status" hidden></p>
+        <div id="demo-lesson" class="demo-lesson" hidden>
+          <ol aria-label="Loop tutorial progress">
+            <li>Listen</li>
+            <li>Recall a cue</li>
+            <li>Adjust the cut</li>
+          </ol>
+          <p id="demo-guide" class="guide-note" role="status"></p>
+        </div>
       </div>
       <noscript><p class="deck-note">The audio demo requires JavaScript. <a href="guide.html">Open the setup guide</a>.</p></noscript>
     </section>
     <section id="workflow" class="workflow" aria-labelledby="workflow-title">
       <div class="section-heading"><p class="eyebrow">Workflow</p><h2 id="workflow-title">From first listen to repeat practice.</h2></div>
       <div class="workflow-grid">
-        <article><span class="signal">IN / OUT</span><h3>Mark the phrase</h3><p>Capture the playhead as the music plays, or type the exact boundaries. Audition the start and tighten the selection before looping.</p></article>
-        <article><span class="signal">CUE BANK</span><h3>Keep the good cuts</h3><p>Save several passages per track, give them names, and recall them from the ruler. Export the library with timestamps and notes.</p></article>
-        <article><span class="signal sticker">LOCAL FILE</span><h3>Work up to tempo</h3><p>Open a recording from your computer, select a waveform region, and slow it down with pitch preservation. Raise the speed gradually on repeat.</p></article>
+        <article>
+          <a class="workflow-preview preview-mark" href="guide.html#first-cut" aria-label="See how to mark a cut"><img src="site/guide/spotify-deck.png" width="503" height="1101" loading="lazy" alt=""></a>
+          <h3>Mark the phrase</h3>
+          <p>Capture the playhead as the music plays, or type the boundaries. Audition from the start before looping.</p>
+        </article>
+        <article>
+          <a class="workflow-preview preview-bank" href="guide.html#library" aria-label="See how to recall saved cuts"><img src="site/guide/saved-cuts.png" width="458" height="131" loading="lazy" alt=""></a>
+          <h3>Keep the good cuts</h3>
+          <p>Name and recall multiple passages from a track. Back up your cue list with timestamps and notes.</p>
+        </article>
+        <article>
+          <a class="workflow-preview preview-local" href="guide.html#local" aria-label="See how to use Local Practice"><img src="site/guide/local-practice.png" width="950" height="683" loading="lazy" alt=""></a>
+          <h3>Work up to tempo</h3>
+          <p>Loop a waveform selection in a local recording. Slow it down with pitch preservation and build back up to speed.</p>
+        </article>
       </div>
     </section>
+    <aside class="cue-sheet" aria-labelledby="cue-sheet-title">
+      <div class="cue-sheet-display">
+        <div class="cue-sheet-header"><span>Loop boundaries</span><span id="detail-track">Room Tone</span></div>
+        <div id="detail-scope" class="detail-scope" aria-hidden="true">
+          <canvas id="detail-wave" hidden></canvas>
+          <div class="detail-region"></div>
+        </div>
+        <dl class="detail-timing">
+          <div><dt>In</dt><dd id="detail-in">0:02.00</dd></div>
+          <div><dt>Out</dt><dd id="detail-out">0:06.00</dd></div>
+          <div><dt>Length</dt><dd id="detail-length">4.00 s</dd></div>
+        </dl>
+      </div>
+      <div class="cue-sheet-copy">
+        <h2 id="cue-sheet-title">Dial in the cut.</h2>
+        <p>Focus an IN or OUT marker on the demo waveform. Each nudge moves only the selected boundary.</p>
+        <dl class="cue-shortcuts">
+          <div><dt><kbd aria-label="Left arrow">←</kbd> <kbd aria-label="Right arrow">→</kbd></dt><dd>0.1 second</dd></div>
+          <div><dt><kbd>Shift</kbd> + arrow</dt><dd>1 second</dd></div>
+        </dl>
+        <a class="text-link" href="#demo">Back to the deck</a>
+      </div>
+    </aside>
     <div class="launch-grid">
       <section id="install" aria-labelledby="install-title">
         <p class="eyebrow">Installation</p><h2 id="install-title">Load the extension.</h2>
