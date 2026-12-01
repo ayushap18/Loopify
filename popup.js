@@ -39,10 +39,28 @@ let editingCut = null;
 
 function log(s){ logEl.textContent = `[${new Date().toLocaleTimeString()}] ${s}\n` + logEl.textContent; }
 
+const sharedTransport = location.protocol === 'chrome-extension:';
+let ownership;
+function sharedDeadline() {
+  return sharedTransport ? Number(localStorage.getItem('spotifyRetryAfter')) || 0 : 0;
+}
 async function spotifyFetch(url, options) {
+  const put = options?.method === 'PUT' && url.startsWith('https://api.spotify.com/v1/me/player/');
+  if (!put || !sharedTransport) return requestSpotify(url, options);
+  const owner = ownership;
+  return navigator.locks.request('loopify-player-command', async () => {
+    if (!owner || owner !== localStorage.getItem('transportOwner')) throw new Error('Playback moved to another deck.');
+    const requestUrl = new URL(url);
+    if (lastDevice) requestUrl.searchParams.set('device_id', lastDevice);
+    return requestSpotify(requestUrl.href, options);
+  });
+}
+async function requestSpotify(url, options) {
+  retryAfter = Math.max(retryAfter, sharedDeadline());
   if (Date.now() < retryAfter) throw new Error('Spotify is rate-limiting requests. Try again shortly.');
   const result = await fetch(url,options);
   if (result.status === 429) retryAfter = Date.now() + 1000*(Number(result.headers.get('Retry-After')) || 5);
+  if (sharedTransport && result.status === 429) localStorage.setItem('spotifyRetryAfter', String(retryAfter));
   const advice = {401:'Reconnect Spotify to renew this session.',403:'This device or account restricts this action.',404:'Open Spotify and select an active playback device.',429:'Spotify is busy. Requests will resume after its retry interval.'};
   if (advice[result.status]) log(advice[result.status]);
   return result;
@@ -122,7 +140,7 @@ async function readCurrentTrack() {
   if (!r.ok) {
     if (r.status === 429) retryAfter = Date.now() + (Number(r.headers.get('Retry-After')) || 5) * 1000;
     setClock(positionMs(), false);
-    log('Playback sync unavailable (' + r.status + ')');
+    if (![401,403,404,429].includes(r.status)) log('Playback sync unavailable (' + r.status + ')');
     return;
   }
   const data = r.ok && r.status !== 204 ? await r.json() : null;
@@ -133,6 +151,9 @@ async function readCurrentTrack() {
     if (isLooping) btnStopLoop.click();
     sequence?.abort('device');
   }
+  if (data?.device?.is_restricted) $('#transportStatus').textContent = 'Restricted device · select another in Spotify';
+  else if (!data?.device && !data?.item) $('#transportStatus').textContent = 'Select an active Spotify device';
+  else if (!isLooping) $('#transportStatus').textContent = 'Deck idle';
   lastDevice = data?.device?.id;
   if (currentTrack?.id !== track?.id) {
     if (isLooping) btnStopLoop.click();
@@ -196,10 +217,13 @@ let lastLoop = null;
 let sequenceTrackId = null;
 const transportBus = typeof BroadcastChannel === 'function' ? new BroadcastChannel('loopify-transport') : null;
 function claimTransport() {
-  transportBus?.postMessage('takeover');
+  ownership = cryptoRandomId();
+  if (sharedTransport) localStorage.setItem('transportOwner',ownership);
+  transportBus?.postMessage(ownership);
   return ++transportEpoch;
 }
 if (transportBus) transportBus.onmessage = () => {
+  if (sharedTransport && localStorage.getItem('transportOwner') === ownership) return;
   transportEpoch++;
   if (isLooping) btnStopLoop.click();
   sequence?.abort('handoff');
@@ -366,11 +390,12 @@ btnStartLoop.addEventListener('click', async () => {
       if (run !== loopIntervalHandle) return;
       if (!response.ok) { btnStopLoop.click(); return log('Loop interrupted by Spotify'); }
       setClock(startMs,true);
+      await refreshCurrentTrack();
     } catch (e) {
       if (run === loopIntervalHandle) btnStopLoop.click();
       return log('Loop stopped: '+e.message);
     }
-    if (run === loopIntervalHandle && isLooping) loopIntervalHandle = setTimeout(cycle,segMs);
+    if (run === loopIntervalHandle && isLooping) loopIntervalHandle = setTimeout(cycle,Math.max(200,startMs+segMs-positionMs()));
   };
   loopIntervalHandle = setTimeout(cycle,segMs);
   log('Loop started');

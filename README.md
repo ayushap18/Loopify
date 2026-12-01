@@ -70,3 +70,5 @@ Spotify tokens, saved cuts, and sound preferences use Chrome extension storage. 
 ## License
 
 Loopify is distributed under the [MIT License](LICENSE).
+
+[Data handling](docs/PRIVACY.md) · [Distribution review](docs/RELEASE.md)

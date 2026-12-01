@@ -109,10 +109,16 @@ async function mixerCommand(message) {
     if (!contexts.length) await chrome.offscreen.createDocument({
       url:'mixer.html', reasons:['USER_MEDIA'], justification:'Route Spotify tab audio through independent left and right output gains.'
     });
-    output.streamId = await chrome.tabCapture.getMediaStreamId({targetTabId:tab.id});
-    const result = await chrome.runtime.sendMessage(output);
-    if (result?.active) await chrome.storage.session.set({mixerTab:tab.id});
-    return result;
+    try {
+      output.streamId = await chrome.tabCapture.getMediaStreamId({targetTabId:tab.id});
+      const result = await chrome.runtime.sendMessage(output);
+      if (!result?.active) throw new Error(result?.error || 'Spotify tab audio could not be routed.');
+      await chrome.storage.session.set({mixerTab:tab.id});
+      return result;
+    } catch (error) {
+      if (!contexts.length) await chrome.offscreen.closeDocument();
+      throw error;
+    }
   }
   if (!contexts.length) return {active:false,left:100,right:100};
   const result = await chrome.runtime.sendMessage(output);
@@ -137,7 +143,7 @@ chrome.tabs.onUpdated.addListener((id,change) => {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.destination === 'audio-output') return;
   if (msg?.type === 'MIXER') {
-    if (sender.url !== chrome.runtime.getURL('popup.html')) return;
+    if (sender.url?.split('?')[0] !== chrome.runtime.getURL('popup.html')) return;
     queueMixer(() => mixerCommand(msg)).then(sendResponse, error => sendResponse({error:error.message}));
     return true;
   }
