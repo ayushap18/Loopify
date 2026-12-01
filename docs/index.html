@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Loopify is an open-source Chrome extension for marking, looping and practicing the passages you want to hear again.">
-  <meta name="theme-color" content="#101111">
+  <meta name="theme-color" content="#100f0d">
   <meta property="og:title" content="Loopify | A practice deck for close listening">
   <meta property="og:description" content="Mark a passage, save the cut, and hear it again. Try the interactive deck in your browser.">
   <meta property="og:image" content="https://ayushap18.github.io/Loopify/site/readme-banner.png">
   <title>Loopify | A practice deck for close listening</title>
   <link rel="icon" href="site/mark.png">
+  <link rel="preload" as="image" href="site/studio-portrait.webp">
   <link rel="stylesheet" href="site/pico.min.css">
   <link rel="stylesheet" href="site/launch.css">
   <script src="site/launch.js" type="module"></script>
@@ -19,45 +20,55 @@
   <header class="site-header">
     <nav class="shell" aria-label="Main navigation">
       <a class="brand" href="./"><img src="site/mark.png" width="30" height="30" alt="">Loopify</a>
-      <div class="nav-links"><a href="#workflow">Workflow</a><a href="#updates">Updates</a><a href="https://github.com/ayushap18/Loopify">GitHub</a></div>
+      <div class="nav-links"><a href="#demo">The deck</a><a href="#workflow">Workflow</a><a href="#updates">Updates</a><a class="nav-source" href="https://github.com/ayushap18/Loopify">GitHub</a></div>
+      <a class="nav-install" href="#install">Get Loopify</a>
     </nav>
   </header>
   <main id="main" class="shell">
     <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-photo" aria-hidden="true">
+        <img src="site/studio-portrait.webp" alt="" width="1400" height="933" fetchpriority="high">
+      </div>
       <div class="intro">
-        <p class="eyebrow"><span></span> Open-source practice deck</p>
-        <h1 id="hero-title">Hear that<br>part <em>again.</em></h1>
-        <p class="lede">Mark the passage you’re working on. Save it as a cut, loop it, and come back when you’re ready for another take.</p>
+        <p class="eyebrow"><span></span> Practice deck for Chrome</p>
+        <h1 id="hero-title"><span>Hear that</span><span>part <em>again.</em></span></h1>
+        <p class="lede">Find the part you want to hear again. Mark the in and out, save the cut, and stay with it until it clicks.</p>
         <div class="actions">
           <a href="#install" role="button">Get Loopify</a>
           <a href="#demo" class="secondary outline" role="button">Try the deck</a>
         </div>
-        <p class="platform">Chrome extension / Local audio + Spotify controls</p>
+        <p class="platform">Local audio <span>/</span> Spotify playback controls</p>
       </div>
-      <section id="demo" class="deck" aria-labelledby="demo-title">
-        <div class="deck-strip"><span>DECK / A</span><span><i></i> BROWSER DEMO</span></div>
-        <div class="track">
-          <div><h2 id="demo-title">Room Tone</h2><p>Original Loopify demo beat</p></div>
-          <div class="time"><span id="time">0:02.00</span><small>/ <span id="duration">0:16.00</span></small></div>
-        </div>
-        <div class="scope">
-          <canvas id="wave" aria-hidden="true"></canvas>
-          <input id="seek" type="range" min="0" max="16" step=".01" value="2" aria-label="Playback position">
-          <div class="ruler" aria-hidden="true"><span>00:00</span><span>00:04</span><span>00:08</span><span>00:12</span><span>00:16</span></div>
-        </div>
-        <div class="transport" role="group" aria-label="Demo transport">
-          <button id="play" type="button" disabled>Play</button>
-          <button id="set-in" class="secondary outline" type="button" disabled>Set in <span id="in-time">02.00</span></button>
-          <button id="set-out" class="secondary outline" type="button" disabled>Set out <span id="out-time">06.00</span></button>
-          <button id="loop" class="secondary outline" type="button" aria-pressed="true" disabled>Loop</button>
-        </div>
-        <div class="cue-row" role="group" aria-label="Demo cue presets">
-          <button type="button" class="secondary outline cue" data-in="2" data-out="6" aria-pressed="true" disabled><span>01</span> First phrase</button>
-          <button type="button" class="secondary outline cue" data-in="8" data-out="12" aria-pressed="false" disabled><span>02</span> Drum break</button>
+    </section>
+    <section id="demo" class="deck" aria-labelledby="demo-title">
+        <div class="deck-strip"><span>INTERACTIVE DEMO</span><span>WEB AUDIO <i></i></span></div>
+        <div class="deck-body">
+          <div class="track">
+            <button id="play" type="button" disabled><span class="play-icon" aria-hidden="true"></span><span id="play-label" class="visually-hidden">Play</span></button>
+            <div><h2 id="demo-title">Room Tone</h2><p>Original Loopify beat</p></div>
+          </div>
+          <div class="monitor">
+            <div class="time"><span id="time">0:02.00</span><small>/ <span id="duration">0:16.00</span></small></div>
+            <div class="scope">
+              <canvas id="wave" aria-hidden="true"></canvas>
+              <input id="seek" type="range" min="0" max="16" step=".01" value="2" aria-label="Playback position">
+              <div class="ruler" aria-hidden="true"><span>00:00</span><span>00:04</span><span>00:08</span><span>00:12</span><span>00:16</span></div>
+            </div>
+          </div>
+          <div class="deck-controls">
+            <div class="transport" role="group" aria-label="Loop controls">
+              <button id="set-in" class="secondary outline" type="button" disabled>Set in <span id="in-time">02.00</span></button>
+              <button id="set-out" class="secondary outline" type="button" disabled>Set out <span id="out-time">06.00</span></button>
+              <button id="loop" class="secondary outline" type="button" aria-pressed="true" disabled>Loop</button>
+            </div>
+            <div class="cue-row" role="group" aria-label="Demo cue presets">
+              <button type="button" class="secondary outline cue" data-in="2" data-out="6" aria-pressed="true" disabled><span>01</span> First phrase</button>
+              <button type="button" class="secondary outline cue" data-in="8" data-out="12" aria-pressed="false" disabled><span>02</span> Drum break</button>
+            </div>
+          </div>
         </div>
         <p id="demo-status" class="deck-note" role="status">Loading the demo waveform…</p>
         <noscript>The interactive deck requires JavaScript.</noscript>
-      </section>
     </section>
     <section id="workflow" class="workflow" aria-labelledby="workflow-title">
       <div class="section-heading"><p class="eyebrow">Workflow</p><h2 id="workflow-title">From first listen to repeat practice.</h2></div>

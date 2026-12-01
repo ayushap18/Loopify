@@ -48,19 +48,19 @@ function draw(time) {
   ctx.clearRect(0, 0, width, height);
   const duration = buffer?.duration ?? 16;
   const x = (at) => width * at / duration;
-  ctx.fillStyle = '#2b3723';
+  ctx.fillStyle = '#3b2419';
   ctx.fillRect(x(beats.in), 0, x(beats.out - beats.in), height);
-  ctx.fillStyle = '#374034';
+  ctx.fillStyle = '#3c3128';
   ctx.fillRect(0, height / 2, width, 1);
   for (let i = 0; i <= 16; i++) ctx.fillRect(x(i * duration / 16), 0, 1, height);
   const stride = width < 500 ? 2 : 1;
   for (let i = 0; i < peaks.length; i += stride) {
     const at = i * duration / peaks.length;
     const amplitude = Math.max(2, peaks[i] * height * .64);
-    ctx.fillStyle = at >= beats.in && at <= beats.out ? '#dcfb79' : '#84927d';
+    ctx.fillStyle = at >= beats.in && at <= beats.out ? '#ff764e' : '#a39b88';
     ctx.fillRect(x(at), (height - amplitude) / 2, Math.max(1, width / peaks.length * .68 * stride), amplitude);
   }
-  ctx.fillStyle = '#a5c55c';
+  ctx.fillStyle = '#ff764e';
   for (const marker of [beats.in, beats.out]) ctx.fillRect(x(marker), 0, 1, height);
   ctx.fillStyle = '#f4f3e9';
   ctx.fillRect(Math.min(width - 2, x(time)), 0, 2, height);
@@ -72,7 +72,8 @@ function render() {
   get('time').textContent = stamp(time);
   get('in-time').textContent = beats.in.toFixed(2).padStart(5, '0');
   get('out-time').textContent = beats.out.toFixed(2).padStart(5, '0');
-  play.textContent = source ? 'Pause' : 'Play';
+  get('play-label').textContent = source ? 'Pause' : 'Play';
+  play.dataset.playing = String(Boolean(source));
   loop.setAttribute('aria-pressed', String(repeating));
   for (const cue of cues) {
     cue.setAttribute('aria-pressed', String(+cue.dataset.in === beats.in && +cue.dataset.out === beats.out));
