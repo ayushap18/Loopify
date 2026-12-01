@@ -7,11 +7,11 @@
 </head>
 <body>
   <header><div class="brand"><span class="mark" aria-hidden="true">∿</span>Loopify</div><button id="soundToggle" aria-pressed="false">Pad sound · off</button></header>
-  <main>
+  <main><nav><button id="openDeck">Open deck</button> <a href="practice.html" target="_blank">Local practice</a></nav>
     <section class="display" aria-labelledby="trackInfo">
       <div class="strip"><span>Spotify</span><span id="accountStatus" role="status">Not connected</span></div>
       <div class="release"><div class="sleeve" aria-hidden="true"><img id="cover" alt="" hidden></div><div><h1 id="trackInfo">Connect your deck</h1><p id="artist">Select a track in Spotify</p></div></div>
-      <div class="ruler" aria-label="Track cue positions"><span id="playhead" hidden></span><span id="range"></span><span id="cueIn" role="slider" tabindex="0" aria-label="Loop start" aria-valuemin="0" hidden></span><span id="cueOut" role="slider" tabindex="0" aria-label="Loop end" aria-valuemin="0" hidden></span></div>
+      <div class="ruler" aria-label="Track cue positions"><span id="savedMarkers"></span><span id="playhead" hidden></span><span id="range"></span><span id="cueIn" role="slider" tabindex="0" aria-label="Loop start" aria-valuemin="0" hidden></span><span id="cueOut" role="slider" tabindex="0" aria-label="Loop end" aria-valuemin="0" hidden></span></div>
       <div class="scale"><span id="elapsed">0:00.0</span><span id="trackLength">–:––</span></div>
       <div class="pads cues">
         <button id="btnSetStart" disabled><span>Set start</span><strong id="startVal">—</strong></button>
@@ -20,17 +20,24 @@
       </div>
       <div class="source"><button id="playPause" disabled>Play</button><button id="btnConnect">Connect Spotify</button><button id="btnRefreshTrack" disabled>Refresh track</button></div>
     </section>
-    <section class="mixer" aria-label="Stereo output">
-      <div class="mixhead"><h2>Stereo output</h2><button id="mixToggle" aria-pressed="false">Enable mixer</button></div>
+    <details class="mixer"><summary>Stereo output</summary>
+      <div class="mixhead"><button id="resetLevels">Reset to 100%</button><button id="mixToggle" aria-pressed="false">Enable mixer</button></div>
       <div class="channels">
         <label>Left <output id="leftValue">100%</output><input type="range" id="left" min="0" max="100" value="100" disabled></label>
         <label>Right <output id="rightValue">100%</output><input type="range" id="right" min="0" max="100" value="100" disabled></label>
       </div>
       <small id="mixStatus" role="status"></small>
-    </section>
+    </details>
     <fieldset id="playerArea" disabled>
       <legend>Loop editor</legend>
       <div class="padhead"><span id="transportStatus" role="status">Deck idle</span><button id="btnSuggest">Auto cue</button></div>
+      <details id="precision"><summary>Edit cut</summary><div class="fields">
+      <label>Start (s)<input id="inSec" type="number" min="0" step=".01"></label>
+      <label>End (s)<input id="outSec" type="number" min="0" step=".01"></label>
+      <label>Name<input id="cutName" maxlength="80"></label>
+      <label>Color<select id="cutColor"><option value="sage">Sage</option><option value="amber">Amber</option><option value="blue">Blue</option></select></label><label>Notes<input id="cutNote" maxlength="500"></label></div>
+      <button id="zoom" aria-pressed="false">Zoom to cut</button> <button id="reloop" disabled>Recall last loop</button> <button id="audition">Audition from start</button> <button id="duplicate">Save as copy</button>
+      <div id="quick">Quick cut <button>4s</button> <button>8s</button> <button>16s</button></div></details>
       <div class="pads transport">
         <button id="btnStartLoop"><i aria-hidden="true">▶</i> Start loop</button>
         <button id="btnStopLoop" disabled><i aria-hidden="true">■</i> Stop</button>
@@ -38,14 +45,15 @@
       </div>
       <section id="trackCuts" hidden><h2>Cuts in this track</h2>
         <div id="cutList"></div>
-        <div class="actions"><button id="playCuts">Play cuts</button><button id="newCut" hidden>New cut</button></div>
+        <div class="actions"><button id="playCuts">Play cuts</button><button id="earlier" hidden>Move earlier</button><button id="later" hidden>Move later</button><button id="newCut" hidden>New cut</button></div>
       </section>
       <div class="actions"><button id="btnOpenLibrary" aria-expanded="false" aria-controls="libraryArea">Loop library</button><button id="btnCreatePlaylist">Export to playlist</button></div>
     </fieldset>
-    <section id="libraryArea" hidden><h2>Saved loops</h2><ul id="loopList"></ul><p id="emptyLibrary">Your saved loops appear here.</p><div class="actions"><button id="btnPlayMashup">Play Mashup</button><button id="btnClearLibrary">Clear Library</button></div></section>
+    <section id="libraryArea" hidden><h2>Saved loops</h2><input id="searchCuts" placeholder="Search tracks, artists or cuts" aria-label="Search saved cuts"><div class="actions"><button id="backup">Export cuts</button><label>Import cuts<input id="restore" type="file" accept=".json"></label><button id="undo" hidden>Undo delete</button></div><ul id="loopList"></ul><p id="emptyLibrary">Your saved loops appear here.</p><div class="actions"><button id="btnPlayMashup">Play Mashup</button><button id="btnClearLibrary">Clear Library</button></div></section>
     <div id="log" role="log" aria-live="polite"></div>
   </main>
   <script src="deck.js"></script>
   <script src="popup.js"></script>
+  <script src="editor.js"></script>
 </body>
 </html>

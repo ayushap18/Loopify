@@ -46,15 +46,17 @@ fieldset{position:relative;margin:16px 0 0;padding:0;border:0;min-width:0}legend
 .channels output {float:right}
 .channels input {width:100%;margin:5px 0 0;accent-color:#ce512a}
 #mixStatus:not(:empty) {display:block;margin-top:5px;font-size:11px}
+nav,.fields {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}nav a,summary {font-size:12px}#precision {margin:8px 0;clear:both}.fields label{width:46%;font-size:11px}.fields input,#searchCuts{width:100%;padding:4px}.fields{margin:6px 0}#quick{margin:8px 0}#savedMarkers button{position:absolute;top:0;min-height:6px;height:6px;min-width:3px;padding:0;background:#acb9aa;border:0}
+body.practice {width:min(100%,760px);margin:24px auto}.practice canvas{display:block;width:100%;height:100px;touch-action:none;background:#202622;margin:16px 0}.practice fieldset{padding-top:12px}.practice legend{float:none}
 </style>
 </head>
 <body><div style="font:10px ui-monospace;margin-bottom:8px">Demo · simulated playback</div>
   <header><div class="brand"><span class="mark" aria-hidden="true">∿</span>Loopify</div><button id="soundToggle" aria-pressed="false">Pad sound · off</button></header>
-  <main>
+  <main><nav><button id="openDeck">Open deck</button> <a href="practice.html" target="_blank">Local practice</a></nav>
     <section class="display" aria-labelledby="trackInfo">
       <div class="strip"><span>Spotify</span><span id="accountStatus" role="status">Not connected</span></div>
       <div class="release"><div class="sleeve" aria-hidden="true"><img id="cover" alt="" hidden></div><div><h1 id="trackInfo">Connect your deck</h1><p id="artist">Select a track in Spotify</p></div></div>
-      <div class="ruler" aria-label="Track cue positions"><span id="playhead" hidden></span><span id="range"></span><span id="cueIn" role="slider" tabindex="0" aria-label="Loop start" aria-valuemin="0" hidden></span><span id="cueOut" role="slider" tabindex="0" aria-label="Loop end" aria-valuemin="0" hidden></span></div>
+      <div class="ruler" aria-label="Track cue positions"><span id="savedMarkers"></span><span id="playhead" hidden></span><span id="range"></span><span id="cueIn" role="slider" tabindex="0" aria-label="Loop start" aria-valuemin="0" hidden></span><span id="cueOut" role="slider" tabindex="0" aria-label="Loop end" aria-valuemin="0" hidden></span></div>
       <div class="scale"><span id="elapsed">0:00.0</span><span id="trackLength">–:––</span></div>
       <div class="pads cues">
         <button id="btnSetStart" disabled><span>Set start</span><strong id="startVal">—</strong></button>
@@ -63,17 +65,24 @@ fieldset{position:relative;margin:16px 0 0;padding:0;border:0;min-width:0}legend
       </div>
       <div class="source"><button id="playPause" disabled>Play</button><button id="btnConnect">Connect Spotify</button><button id="btnRefreshTrack" disabled>Refresh track</button></div>
     </section>
-    <section class="mixer" aria-label="Stereo output">
-      <div class="mixhead"><h2>Stereo output</h2><button id="mixToggle" aria-pressed="false">Enable mixer</button></div>
+    <details class="mixer"><summary>Stereo output</summary>
+      <div class="mixhead"><button id="resetLevels">Reset to 100%</button><button id="mixToggle" aria-pressed="false">Enable mixer</button></div>
       <div class="channels">
         <label>Left <output id="leftValue">100%</output><input type="range" id="left" min="0" max="100" value="100" disabled></label>
         <label>Right <output id="rightValue">100%</output><input type="range" id="right" min="0" max="100" value="100" disabled></label>
       </div>
       <small id="mixStatus" role="status"></small>
-    </section>
+    </details>
     <fieldset id="playerArea" disabled>
       <legend>Loop editor</legend>
       <div class="padhead"><span id="transportStatus" role="status">Deck idle</span><button id="btnSuggest">Auto cue</button></div>
+      <details id="precision"><summary>Edit cut</summary><div class="fields">
+      <label>Start (s)<input id="inSec" type="number" min="0" step=".01"></label>
+      <label>End (s)<input id="outSec" type="number" min="0" step=".01"></label>
+      <label>Name<input id="cutName" maxlength="80"></label>
+      <label>Color<select id="cutColor"><option value="sage">Sage</option><option value="amber">Amber</option><option value="blue">Blue</option></select></label><label>Notes<input id="cutNote" maxlength="500"></label></div>
+      <button id="zoom" aria-pressed="false">Zoom to cut</button> <button id="reloop" disabled>Recall last loop</button> <button id="audition">Audition from start</button> <button id="duplicate">Save as copy</button>
+      <div id="quick">Quick cut <button>4s</button> <button>8s</button> <button>16s</button></div></details>
       <div class="pads transport">
         <button id="btnStartLoop"><i aria-hidden="true">▶</i> Start loop</button>
         <button id="btnStopLoop" disabled><i aria-hidden="true">■</i> Stop</button>
@@ -81,11 +90,11 @@ fieldset{position:relative;margin:16px 0 0;padding:0;border:0;min-width:0}legend
       </div>
       <section id="trackCuts" hidden><h2>Cuts in this track</h2>
         <div id="cutList"></div>
-        <div class="actions"><button id="playCuts">Play cuts</button><button id="newCut" hidden>New cut</button></div>
+        <div class="actions"><button id="playCuts">Play cuts</button><button id="earlier" hidden>Move earlier</button><button id="later" hidden>Move later</button><button id="newCut" hidden>New cut</button></div>
       </section>
       <div class="actions"><button id="btnOpenLibrary" aria-expanded="false" aria-controls="libraryArea">Loop library</button><button id="btnCreatePlaylist">Export to playlist</button></div>
     </fieldset>
-    <section id="libraryArea" hidden><h2>Saved loops</h2><ul id="loopList"></ul><p id="emptyLibrary">Your saved loops appear here.</p><div class="actions"><button id="btnPlayMashup">Play Mashup</button><button id="btnClearLibrary">Clear Library</button></div></section>
+    <section id="libraryArea" hidden><h2>Saved loops</h2><input id="searchCuts" placeholder="Search tracks, artists or cuts" aria-label="Search saved cuts"><div class="actions"><button id="backup">Export cuts</button><label>Import cuts<input id="restore" type="file" accept=".json"></label><button id="undo" hidden>Undo delete</button></div><ul id="loopList"></ul><p id="emptyLibrary">Your saved loops appear here.</p><div class="actions"><button id="btnPlayMashup">Play Mashup</button><button id="btnClearLibrary">Clear Library</button></div></section>
     <div id="log" role="log" aria-live="polite"></div>
   </main>
   <script>let playing=true, connected=false, position=0, started=Date.now();
@@ -181,6 +190,10 @@ const btnPlayMashup = document.getElementById('btnPlayMashup');
 const loopListEl = $('#loopList');
 
 let token = null;
+let zoomed = false;
+let viewStart = 0, viewEnd = 0;
+const palette = {sage:'#a4bfab',amber:'#e4a666',blue:'#8cb3da'};
+let lastDevice;
 let currentTrack = null;
 let suggestedStart = null, suggestedEnd = null;
 let loopIntervalHandle = null;
@@ -193,10 +206,25 @@ let editingCut = null;
 
 function log(s){ logEl.textContent = `[${new Date().toLocaleTimeString()}] ${s}\n` + logEl.textContent; }
 
+async function spotifyFetch(url, options) {
+  if (Date.now() < retryAfter) throw new Error('Spotify is rate-limiting requests. Try again shortly.');
+  const result = await fetch(url,options);
+  if (result.status === 429) retryAfter = Date.now() + 1000*(Number(result.headers.get('Retry-After')) || 5);
+  const advice = {401:'Reconnect Spotify to renew this session.',403:'This device or account restricts this action.',404:'Open Spotify and select an active playback device.',429:'Spotify is busy. Requests will resume after its retry interval.'};
+  if (advice[result.status]) log(advice[result.status]);
+  return result;
+}
+window.addEventListener('unhandledrejection',event => log(event.reason?.message || 'Request interrupted'));
 async function getToken() {
   return new Promise(resolve => {
     chrome.runtime.sendMessage({type:'GET_TOKEN'}, (resp) => {
-      if (!resp?.ok) { resolve(null); } else resolve(resp.tokens.access_token);
+      if (!resp?.ok) {
+        if (resp?.error && resp.error !== 'No tokens') {
+          $('#accountStatus').textContent = 'Reconnect Spotify';
+          log('Spotify session unavailable. Select Reconnect to sign in again.');
+        }
+        resolve(null);
+      } else resolve(resp.tokens.access_token);
     });
   });
 }
@@ -257,17 +285,26 @@ async function refreshCurrentTrack() {
 async function readCurrentTrack() {
   token = await getToken();
   if (!token) return log('No token');
-  const r = await fetch('https://api.spotify.com/v1/me/player/currently-playing', { headers: { Authorization: 'Bearer '+token }});
+  const r = await spotifyFetch('https://api.spotify.com/v1/me/player', { headers: { Authorization: 'Bearer '+token }});
   if (!r.ok) {
-    retryAfter = Date.now() + (Number(r.headers.get('Retry-After')) || 5) * 1000;
+    if (r.status === 429) retryAfter = Date.now() + (Number(r.headers.get('Retry-After')) || 5) * 1000;
     setClock(positionMs(), false);
     log('Playback sync unavailable (' + r.status + ')');
     return;
   }
   const data = r.ok && r.status !== 204 ? await r.json() : null;
   const track = data?.item;
+  if (sequence && sequenceTrackId && track?.id !== sequenceTrackId && currentTrack?.id !== track?.id) sequence.abort('device');
+  if (loopStarting && currentTrack?.id !== track?.id) transportEpoch++;
+  if (lastDevice && data?.device?.id !== lastDevice || isLooping && data?.is_playing === false) {
+    if (isLooping) btnStopLoop.click();
+    sequence?.abort('device');
+  }
+  lastDevice = data?.device?.id;
   if (currentTrack?.id !== track?.id) {
     if (isLooping) btnStopLoop.click();
+    $('#cutName').value = $('#cutNote').value = '';
+    zoomed = false;
     editingCut = null;
     suggestedStart = suggestedEnd = null;
   }
@@ -293,8 +330,8 @@ btnSuggest.addEventListener('click', async () => {
   if (!currentTrack) await refreshCurrentTrack();
   if (!currentTrack) return log('No track to suggest for');
   token = await getToken();
-  const r = await fetch(`https://api.spotify.com/v1/audio-analysis/${currentTrack.id}`, { headers: { Authorization: 'Bearer '+token }});
-  if (!r.ok) return log('Failed to fetch audio analysis');
+  const r = await spotifyFetch(`https://api.spotify.com/v1/audio-analysis/${currentTrack.id}`, { headers: { Authorization: 'Bearer '+token }});
+  if (!r.ok) { $('#precision').open = true; return log('Analysis unavailable. Choose a quick cut from the playhead.'); }
   const analysis = await r.json();
   if (!analysis.sections || !analysis.sections.length) return log('No sections found in analysis');
   // pick the longest section and propose a 4-bar window or whole section if short
@@ -320,16 +357,31 @@ btnSuggest.addEventListener('click', async () => {
   log(`Suggested loop ${suggestedStart.toFixed(2)}s -> ${suggestedEnd.toFixed(2)}s`);
 });
 
+let transportEpoch = 0;
+let loopStarting = false;
+let lastLoop = null;
+let sequenceTrackId = null;
+const transportBus = typeof BroadcastChannel === 'function' ? new BroadcastChannel('loopify-transport') : null;
+function claimTransport() {
+  transportBus?.postMessage('takeover');
+  return ++transportEpoch;
+}
+if (transportBus) transportBus.onmessage = () => {
+  transportEpoch++;
+  if (isLooping) btnStopLoop.click();
+  sequence?.abort('handoff');
+};
 let transportBusy = false;
 $('#playPause').addEventListener('click', async () => {
   const play = !advancing;
+  claimTransport();
   transportBusy = true;
   $('#playPause').disabled = true;
   try {
     if (!play && isLooping) btnStopLoop.click();
     if (!play && sequence) { sequence.abort(); return; }
     const access = await getToken();
-    const response = await fetch('https://api.spotify.com/v1/me/player/' + (play ? 'play' : 'pause'), {
+    const response = await spotifyFetch('https://api.spotify.com/v1/me/player/' + (play ? 'play' : 'pause'), {
       method:'PUT',headers:{Authorization:'Bearer '+access}
     });
     if (!response.ok) throw new Error('Select an active Spotify device and retry (' + response.status + ').');
@@ -358,11 +410,12 @@ function drawClock() {
   const ms = positionMs();
   $('#elapsed').textContent = Math.floor(ms / 60000) + ':' + ((ms % 60000) / 1000).toFixed(1).padStart(4,'0');
   $('#playhead').hidden = !currentTrack;
-  $('#playhead').style.left = (currentTrack?.duration_ms ? 100 * ms / currentTrack.duration_ms : 0) + '%';
+  $('#playhead').hidden = !currentTrack || ms/1000 < viewStart || ms/1000 > viewEnd;
+  $('#playhead').style.left = 100*(ms/1000-viewStart)/(viewEnd-viewStart || 1)+'%';
 }
 setInterval(drawClock, 100);
 setInterval(() => {
-  if (!document.hidden && !$('#playerArea').disabled) refreshCurrentTrack();
+  if ((!document.hidden || isLooping || sequence) && !$('#playerArea').disabled) refreshCurrentTrack();
 }, 4000);
 
 function setBoundary(start, seconds) {
@@ -380,7 +433,7 @@ const ruler = $('.ruler');
 let drag = null;
 function pointerPosition(event) {
   const rect = ruler.getBoundingClientRect();
-  return Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * currentTrack.duration_ms / 1000;
+  return viewStart + Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * (viewEnd-viewStart);
 }
 ruler.addEventListener('pointerdown', event => {
   if (!currentTrack || isLooping || event.button !== 0) return;
@@ -419,13 +472,18 @@ for (const marker of ruler.querySelectorAll('[role="slider"]')) {
 function updateStartEndUI() {
   const duration = (currentTrack?.duration_ms || 0) / 1000;
   const length = suggestedEnd - suggestedStart;
+  $('#reloop').disabled = !currentTrack || currentTrack.id !== lastLoop?.trackId || isLooping || mashupPlaying;
   const valid = suggestedStart != null && suggestedEnd != null && length > 0;
   btnSetStart.disabled = btnSetEnd.disabled = !duration || isLooping;
   const format = value => value == null ? '—' : value.toFixed(2) + 's';
   $('#startVal').textContent = format(suggestedStart);
   $('#endVal').textContent = format(suggestedEnd);
   $('#durVal').textContent = valid ? format(length) : '—';
-  const percent = value => Math.min(100, Math.max(0, duration ? value / duration * 100 : 0));
+  if (!zoomed || !valid) { zoomed=false; viewStart=0; viewEnd=duration; }
+  const span = viewEnd-viewStart || 1;
+  $('#zoom').setAttribute('aria-pressed',String(zoomed));
+  $('#zoom').textContent = zoomed ? 'Whole track' : 'Zoom to cut';
+  const percent = value => Math.min(100,Math.max(0,(value-viewStart)*100/span));
   for (const [id, value] of [['#cueIn', suggestedStart], ['#cueOut', suggestedEnd]]) {
     $(id).setAttribute('aria-valuemax', duration);
     $(id).setAttribute('aria-valuenow', value ?? 0);
@@ -433,39 +491,57 @@ function updateStartEndUI() {
     $(id).style.left = percent(value) + '%';
   }
   $('#range').style.left = percent(suggestedStart) + '%';
-  $('#range').style.width = valid ? percent(length) + '%' : '0';
+  $('#range').style.width = valid ? (percent(suggestedEnd)-percent(suggestedStart)) + '%' : '0';
   btnStartLoop.disabled = !valid || isLooping || mashupPlaying;
   btnSaveLoop.disabled = !valid;
+  for (const [id, value] of [['#inSec',suggestedStart],['#outSec',suggestedEnd]]) {
+    if (document.activeElement !== $(id)) $(id).value = value == null ? '' : value.toFixed(2);
+  }
 }
 
 btnStartLoop.addEventListener('click', async () => {
   if (!currentTrack || suggestedStart == null || suggestedEnd == null) return log('Missing data to start loop');
-  if (isLooping) return log('Already looping');
+  if (isLooping || loopStarting || mashupPlaying) return;
+  const epoch = claimTransport();
+  loopStarting = true;
+  try {
   token = await getToken();
+  if (epoch !== transportEpoch || !currentTrack) return;
   const startMs = Math.floor(suggestedStart * 1000);
   // Play track at desired start
-  const playback = await fetch('https://api.spotify.com/v1/me/player/play', { method: 'PUT', headers: { Authorization: 'Bearer '+token, 'Content-Type':'application/json' }, body: JSON.stringify({ uris: [currentTrack.uri], position_ms: startMs })});
+  const playback = await spotifyFetch('https://api.spotify.com/v1/me/player/play', { method: 'PUT', headers: { Authorization: 'Bearer '+token, 'Content-Type':'application/json' }, body: JSON.stringify({ uris: [currentTrack.uri], position_ms: startMs })});
+  if (epoch !== transportEpoch) return;
   if (!playback.ok) return log('Playback could not start. Check your active Spotify device.');
   // Start scheduler using player_state_changed via injected player if available; fallback to polling seek
   const segMs = Math.max(100, Math.floor((suggestedEnd - suggestedStart) * 1000));
   setClock(startMs, true);
+  lastLoop = {trackId:currentTrack.id,start:suggestedStart,end:suggestedEnd};
   isLooping = true;
+  updateStartEndUI();
   document.body.classList.add('loop-active');
   $('#transportStatus').textContent = 'Loop active';
   btnSetStart.disabled = btnSetEnd.disabled = btnSuggest.disabled = true;
   btnStopLoop.disabled = false;
   btnStartLoop.disabled = true;
   // schedule periodic seeks slightly before end
-  loopIntervalHandle = setInterval(async () => {
+  const cycle = async () => {
+    if (!isLooping) return;
+    const run = loopIntervalHandle;
     try {
       // seek back to start
-      const response = await fetch(`https://api.spotify.com/v1/me/player/seek?position_ms=${startMs}`, { method: 'PUT', headers: { Authorization: 'Bearer '+token }});
-      if (response.ok && isLooping) setClock(startMs,true);
+      const response = await spotifyFetch(`https://api.spotify.com/v1/me/player/seek?position_ms=${startMs}`, { method: 'PUT', headers: { Authorization: 'Bearer '+token }});
+      if (run !== loopIntervalHandle) return;
+      if (!response.ok) { btnStopLoop.click(); return log('Loop interrupted by Spotify'); }
+      setClock(startMs,true);
     } catch (e) {
-      console.error('seek error', e);
+      if (run === loopIntervalHandle) btnStopLoop.click();
+      return log('Loop stopped: '+e.message);
     }
-  }, Math.max(200, segMs - 150));
+    if (run === loopIntervalHandle && isLooping) loopIntervalHandle = setTimeout(cycle,segMs);
+  };
+  loopIntervalHandle = setTimeout(cycle,segMs);
   log('Loop started');
+  } finally { loopStarting = false; }
 });
 
 btnStopLoop.addEventListener('click', () => {
@@ -477,6 +553,7 @@ btnStopLoop.addEventListener('click', () => {
   btnSetStart.disabled = btnSetEnd.disabled = btnSuggest.disabled = false;
   btnStopLoop.disabled = true;
   btnStartLoop.disabled = false;
+  updateStartEndUI();
   log('Loop stopped');
 });
 
@@ -488,14 +565,16 @@ btnSaveLoop.addEventListener('click', async () => {
     uri: currentTrack.uri,
     name: currentTrack.name,
     artists: currentTrack.artists.map(a=>a.name),
+    color: $('#cutColor').value, label: $('#cutName').value.trim(), note: $('#cutNote').value.trim(),
     start: suggestedStart,
     end: suggestedEnd,
     createdAt: Date.now()
   };
   const previous = savedLoops.find(cut => cut.id === editingCut && cut.trackId === rec.trackId);
-  if (previous) Object.assign(previous, {start:rec.start, end:rec.end});
+  if (previous) Object.assign(previous, {start:rec.start, end:rec.end,label:rec.label,note:rec.note,color:rec.color});
   else savedLoops.push(rec);
   editingCut = null;
+  $('#cutName').value = $('#cutNote').value = '';
   await chrome.storage.local.set({loopify_loops: savedLoops});
   renderLibrary();
   if (!isLooping) {
@@ -518,18 +597,31 @@ btnCreatePlaylist.addEventListener('click', async () => {
   const data = await chrome.storage.local.get(['loopify_loops']);
   const loops = data.loopify_loops || [];
   if (!loops.length) return log('No saved loops');
-  const me = await fetch('https://api.spotify.com/v1/me', { headers: { Authorization: 'Bearer '+token } }).then(r=>r.json());
-  const pl = await fetch(`https://api.spotify.com/v1/users/${me.id}/playlists`, { method: 'POST', headers: { Authorization: 'Bearer '+token, 'Content-Type':'application/json' }, body: JSON.stringify({ name: 'Loopify Playlist', public: false, description: 'Created with Loopify — offsets stored locally.' }) }).then(r=>r.json());
-  const uris = loops.map(l=>l.uri);
-  // add in batches of 100
-  for (let i=0;i<uris.length;i+=100) {
-    const batch = uris.slice(i,i+100);
-    await fetch(`https://api.spotify.com/v1/playlists/${pl.id}/tracks`, { method:'POST', headers:{ Authorization: 'Bearer '+token, 'Content-Type':'application/json' }, body: JSON.stringify({ uris: batch })});
-  }
-  log('Playlist created. Note: per-track offsets are stored locally in extension.');
+  btnCreatePlaylist.disabled = true;
+  let count = 0;
+  let playlist;
+  try {
+    const headers = {Authorization:'Bearer '+token,'Content-Type':'application/json'};
+    const response = await spotifyFetch('https://api.spotify.com/v1/me/playlists', {
+      method:'POST',headers,body:JSON.stringify({name:'Loopify Playlist',public:false})
+    });
+    if (!response.ok) throw new Error('Playlist creation failed ('+response.status+')');
+    playlist = (await response.json()).id;
+    while (count < loops.length) {
+      const batch = loops.slice(count,count+100).map(cut => cut.uri);
+      const append = await spotifyFetch('https://api.spotify.com/v1/playlists/'+playlist+'/items', {
+        method:'POST',headers,body:JSON.stringify({uris:batch})
+      });
+      if (!append.ok) throw new Error('Spotify returned '+append.status);
+      count += batch.length;
+    }
+    log('Exported '+count+' track references. Cut timings are in Export cuts.');
+  } catch (error) { log((playlist ? 'Playlist created, '+count+' tracks added. ' : '')+error.message); }
+  finally { btnCreatePlaylist.disabled = false; }
 });
 
 btnClearLibrary.addEventListener('click', async () => {
+  rememberDeleted(savedLoops);
   savedLoops = [];
   await chrome.storage.local.set({loopify_loops: savedLoops});
   renderLibrary();
@@ -550,26 +642,43 @@ function renderTrackCuts() {
   const cuts = cutsForTrack();
   if (!cuts.some(cut => cut.id === editingCut)) editingCut = null;
   $('#trackCuts').hidden = cuts.length === 0 && !sequence;
-  $('#newCut').hidden = !editingCut;
+  $('#newCut').hidden = $('#earlier').hidden = $('#later').hidden = !editingCut;
   btnSaveLoop.textContent = editingCut ? 'Update cut' : 'Save cut';
   $('#cutList').replaceChildren();
+  $('#savedMarkers').replaceChildren();
   cuts.forEach((cut, index) => {
     const button = document.createElement('button');
-    button.textContent = 'Cut ' + (index + 1) + ' · ' + cut.start.toFixed(2) + '–' + cut.end.toFixed(2) + 's';
+    button.textContent = (cut.label || 'Cut ' + (index + 1)) + ' · ' + cut.start.toFixed(2) + '–' + cut.end.toFixed(2) + 's';
     button.setAttribute('aria-pressed', String(cut.id === editingCut));
     button.addEventListener('click', () => {
       if (isLooping) btnStopLoop.click();
       editingCut = cut.id;
+      $('#cutColor').value = Object.hasOwn(palette,cut.color) ? cut.color : 'sage';
+      $('#cutName').value = cut.label || '';
+      $('#cutNote').value = cut.note || '';
       suggestedStart = cut.start;
       suggestedEnd = cut.end;
       updateStartEndUI();
       renderTrackCuts();
     });
+    button.style.borderLeft = '4px solid '+(palette[cut.color] || palette.sage);
     $('#cutList').appendChild(button);
+    if (currentTrack?.duration_ms && !zoomed) {
+      const marker = document.createElement('button');
+      marker.style.background = palette[cut.color] || palette.sage;
+      marker.title = button.textContent;
+      marker.setAttribute('aria-label',button.textContent);
+      marker.style.left = (cut.start*100000/currentTrack.duration_ms)+'%';
+      marker.style.width = ((cut.end-cut.start)*100000/currentTrack.duration_ms)+'%';
+      marker.onpointerdown = e => e.stopPropagation();
+      marker.onclick = () => button.click();
+      $('#savedMarkers').appendChild(marker);
+    }
   });
 }
 $('#newCut').addEventListener('click', () => {
   if (isLooping) btnStopLoop.click();
+  $('#cutName').value = $('#cutNote').value = '';
   editingCut = suggestedStart = suggestedEnd = null;
   updateStartEndUI();
   renderTrackCuts();
@@ -581,12 +690,14 @@ function renderLibrary() {
   $('#emptyLibrary').hidden = savedLoops.length > 0;
   btnClearLibrary.disabled = savedLoops.length === 0;
   btnPlayMashup.disabled = savedLoops.length === 0 && !mashupPlaying;
-  savedLoops.forEach(l => {
+  const query = $('#searchCuts').value.toLowerCase();
+  savedLoops.filter(l => [l.name,...l.artists,l.label,l.note].join(' ').toLowerCase().includes(query)).forEach(l => {
     const li = document.createElement('li');
-    li.textContent = `${l.name} — ${l.artists.join(', ')} [${l.start.toFixed(2)}s -> ${l.end.toFixed(2)}s]`;
+    li.textContent = `${l.label ? l.label + ' · ' : ''}${l.name} — ${l.artists.join(', ')} [${l.start.toFixed(2)}s -> ${l.end.toFixed(2)}s]`;
     const btnDel = document.createElement('button');
     btnDel.textContent = 'Delete';
     btnDel.addEventListener('click', async () => {
+      rememberDeleted([l]);
       savedLoops = savedLoops.filter(x => x.id !== l.id);
       await chrome.storage.local.set({loopify_loops: savedLoops});
       renderLibrary();
@@ -608,6 +719,7 @@ async function runSequence(cuts, button) {
   }
   if (!cuts.length) return;
   if (isLooping) btnStopLoop.click();
+  claimTransport();
   const controller = new AbortController();
   sequence = controller;
   mashupPlaying = true;
@@ -624,7 +736,8 @@ async function runSequence(cuts, button) {
       const access = await getToken();
       if (!access) throw new Error('Connect Spotify to play cuts');
       if (controller.signal.aborted) break;
-      const response = await fetch('https://api.spotify.com/v1/me/player/play', {
+      sequenceTrackId = cut.trackId;
+      const response = await spotifyFetch('https://api.spotify.com/v1/me/player/play', {
         method:'PUT', headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},
         body:JSON.stringify({uris:[cut.uri],position_ms:Math.round(cut.start*1000)})
       });
@@ -637,14 +750,15 @@ async function runSequence(cuts, button) {
     log(error.message);
   } finally {
     try {
-      if (started) {
+      if (started && !['device','handoff'].includes(controller.signal.reason)) {
         const access = await getToken();
-        const response = await fetch('https://api.spotify.com/v1/me/player/pause', {
+        const response = await spotifyFetch('https://api.spotify.com/v1/me/player/pause', {
           method:'PUT',headers:{Authorization:'Bearer '+access}
         });
         if (!response.ok) log('Spotify could not pause at the end of the cut');
       }
     } catch { log('Could not reach Spotify to pause'); }
+    sequenceTrackId = null;
     sequence = null;
     mashupPlaying = false;
     button.textContent = label;
@@ -725,6 +839,131 @@ sendMixer('status').then(showMixer);
 
 // init on popup open
 init();
+</script>
+  <script>const undoButton = $('#undo');
+let removedCuts = [];
+function rememberDeleted(cuts) {
+  removedCuts = [...cuts];
+  undoButton.hidden = !cuts.length;
+}
+async function persistLibrary() {
+  await chrome.storage.local.set({loopify_loops:savedLoops});
+  renderLibrary();
+}
+undoButton.onclick = async () => {
+  savedLoops.push(...removedCuts.filter(cut => !savedLoops.some(item => item.id === cut.id)));
+  rememberDeleted([]);
+  await persistLibrary();
+};
+$('#openDeck').onclick = async () => {
+  if (!chrome.tabs.create) return window.open(location.href);
+  const url = chrome.runtime.getURL('popup.html')+'?deck';
+  const [existing] = await chrome.tabs.query({url});
+  if (existing) {
+    await chrome.tabs.update(existing.id,{active:true});
+    await chrome.windows.update(existing.windowId,{focused:true});
+  } else await chrome.tabs.create({url});
+};
+$('#openDeck').hidden = location.search === '?deck';
+$('#searchCuts').oninput = renderLibrary;
+$('#quick').onclick = event => {
+  if (!currentTrack || isLooping || event.target.tagName !== 'BUTTON') return;
+  const start = positionMs()/1000;
+  setBoundary(true,start);
+  setBoundary(false,start+parseInt(event.target.textContent,10));
+};
+for (const [id,start] of [['#inSec',true],['#outSec',false]]) {
+  $(id).onchange = () => {
+    const n = $(id).valueAsNumber;
+    if (Number.isFinite(n)) setBoundary(start,n);
+    $(id).blur();
+    updateStartEndUI();
+  };
+}
+$('#duplicate').onclick = () => {
+  if (btnSaveLoop.disabled) return;
+  editingCut = null;
+  btnSaveLoop.click();
+};
+$('#audition').onclick = async () => {
+  if (!currentTrack || suggestedStart == null || sequence || isLooping) return;
+  const epoch = claimTransport();
+  const access = await getToken();
+  if (epoch !== transportEpoch || !access) return;
+  const r = await spotifyFetch('https://api.spotify.com/v1/me/player/play',{method:'PUT',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({uris:[currentTrack.uri],position_ms:Math.round(suggestedStart*1000)})});
+  if (r.ok) setClock(suggestedStart*1000,true);
+};
+$('#resetLevels').onclick = async () => {
+  if (!mixerActive) return;
+  await sendMixer('level',{side:'left',value:100});
+  showMixer(await sendMixer('level',{side:'right',value:100}));
+};
+$('#backup').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({version:1,cuts:savedLoops},null,2)],{type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'loopify-cuts.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('#restore').onchange = async event => {
+  try {
+    const file = event.target.files[0];
+    if (!file || file.size > 5000000) throw new Error('Choose a cut backup under 5 MB.');
+    const {version,cuts} = JSON.parse(await file.text());
+    if (version !== 1 || !Array.isArray(cuts) || !cuts.every(c => c && typeof c.id === 'string' && typeof c.trackId === 'string' && c.uri === 'spotify:track:'+c.trackId && typeof c.name === 'string' && Array.isArray(c.artists) && c.artists.every(a=>typeof a === 'string') && Number.isFinite(c.start) && Number.isFinite(c.end) && c.start >= 0 && c.end > c.start && [c.note,c.label].every(v=>v == null || typeof v === 'string'))) throw new Error('Invalid cut backup.');
+    const merged = new Map(savedLoops.map(c=>[c.id,c]));
+    for (const cut of cuts) if (!merged.has(cut.id)) merged.set(cut.id,cut);
+    savedLoops = [...merged.values()];
+    await persistLibrary();
+    log('Cut backup imported');
+  } catch(error) { log(error.message); }
+  finally { event.target.value = ''; }
+};
+document.addEventListener('keydown',event=>{
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('input,textarea,select,[contenteditable],button,a,summary,[role="slider"]')) return;
+  const key = event.key.toLowerCase();
+  const target = {' ':'#playPause',i:'#btnSetStart',o:'#btnSetEnd',r:'#reloop'}[key];
+  if (target) { event.preventDefault(); $(target).click(); }
+  else if (/^[1-9]$/.test(key)) $('#cutList').children[Number(key)-1]?.click();
+});
+const storageEvents = chrome.storage.onChanged;
+storageEvents?.addListener((changes,area)=>{
+  if (area === 'local' && changes.loopify_loops) {
+    savedLoops = changes.loopify_loops.newValue || [];
+    renderLibrary();
+  }
+});
+$('#zoom').onclick = () => {
+  if (suggestedStart == null || suggestedEnd <= suggestedStart) return;
+  zoomed = !zoomed;
+  const margin = Math.max(1,(suggestedEnd-suggestedStart)/2);
+  viewStart=Math.max(0,suggestedStart-margin);
+  viewEnd=Math.min(currentTrack.duration_ms/1000,suggestedEnd+margin);
+  updateStartEndUI();
+  renderTrackCuts();
+};
+for(const [id,delta] of [['#earlier',-1],['#later',1]]) {
+  $(id).onclick = async () => {
+    const list=cutsForTrack(), at=list.findIndex(c=>c.id===editingCut);
+    if(at<0 || !list[at+delta])return;
+    const a=savedLoops.indexOf(list[at]), b=savedLoops.indexOf(list[at+delta]);
+    [savedLoops[a],savedLoops[b]]=[savedLoops[b],savedLoops[a]];
+    await persistLibrary();
+  };
+}
+
+$('#reloop').onclick = () => {
+  if (!currentTrack || lastLoop?.trackId !== currentTrack.id || isLooping || mashupPlaying) return;
+  editingCut = null;
+  zoomed = false;
+  suggestedStart = lastLoop.start;
+  suggestedEnd = lastLoop.end;
+  $('#cutName').value = $('#cutNote').value = '';
+  updateStartEndUI();
+  renderTrackCuts();
+  btnStartLoop.click();
+};
 </script>
 </body>
 </html>

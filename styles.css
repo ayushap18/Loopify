@@ -41,3 +41,5 @@ fieldset{position:relative;margin:16px 0 0;padding:0;border:0;min-width:0}legend
 .channels output {float:right}
 .channels input {width:100%;margin:5px 0 0;accent-color:#ce512a}
 #mixStatus:not(:empty) {display:block;margin-top:5px;font-size:11px}
+nav,.fields {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}nav a,summary {font-size:12px}#precision {margin:8px 0;clear:both}.fields label{width:46%;font-size:11px}.fields input,#searchCuts{width:100%;padding:4px}.fields{margin:6px 0}#quick{margin:8px 0}#savedMarkers button{position:absolute;top:0;min-height:6px;height:6px;min-width:3px;padding:0;background:#acb9aa;border:0}
+body.practice {width:min(100%,760px);margin:24px auto}.practice canvas{display:block;width:100%;height:100px;touch-action:none;background:#202622;margin:16px 0}.practice fieldset{padding-top:12px}.practice legend{float:none}

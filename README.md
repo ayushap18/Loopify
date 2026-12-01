@@ -1,441 +1,72 @@
-<div align="center">
+# Loopify
 
-# 🎵 Loopify - Your Personal Spotify Loop Master 🎵
+Loopify is a Chrome extension for practicing short sections of music. Mark a phrase as it plays in Spotify, give it a name, and return to it with one keystroke. For recordings on your computer, the local practice player lets you select a region from its waveform and work it up to speed.
 
-<img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=32&pause=1000&color=1DB954&center=true&vCenter=true&random=false&width=800&lines=Loop+Your+Favorite+Song+Moments+%F0%9F%8E%A7;Create+Unlimited+Custom+Mixes+%E2%9C%A8;Perfect+Every+Beat+%F0%9F%94%A5;Spotify+Premium+Required+%F0%9F%8E%B5" alt="Typing SVG" />
+## Choose your workspace
 
-<img src="https://user-images.githubusercontent.com/74038190/212748830-4c709398-a386-4761-84d7-9e10b98fbe6e.gif" width="700">
+| Workspace | Best for | How to open it |
+| --- | --- | --- |
+| Spotify deck | Capturing a passage as you hear it, organizing cuts, and playing them in sequence | Open Loopify from the Chrome toolbar on the Spotify web player. Choose **Open deck** before starting a longer session and keep that tab open. |
+| Local practice | Rehearsing a recording at a different speed or selecting boundaries against its waveform | Choose **Local practice** and open an audio file that Chrome can decode. The player processes the file in your browser. |
+| Interactive demo | Exploring the controls before connecting an account | Open [demo.html](demo.html) from a downloaded copy in Chrome. Playback is simulated. |
 
-[![Chrome Extension](https://img.shields.io/badge/Chrome-Extension-green?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/iayus-grow/Loopify)
-[![Spotify](https://img.shields.io/badge/Spotify-Premium-1DB954?style=for-the-badge&logo=spotify&logoColor=white)](https://spotify.com)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.0-orange?style=for-the-badge)](https://github.com/iayus-grow/Loopify)
+## Install and connect
 
-</div>
+1. Download the repository or run `git clone https://github.com/ayushap18/Loopify.git`. Keep the extension folder in a permanent location. Chrome can assign a different extension ID if you move an unpacked extension.
+2. In Chrome 116 or later, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**. Select the directory containing [manifest.json](manifest.json).
+3. For your own Spotify integration, create a Web API app in the Spotify Developer Dashboard and set `CLIENT_ID` in [background.js](background.js) to its public client ID. Copy the extension ID from Chrome and register the exact redirect URI shown below in that Spotify app. Save the settings, then reload Loopify in Chrome. Authentication uses OAuth with PKCE and requires only the public client ID.
+4. With a Spotify Premium account and an active playback device, play a track in the Spotify web player. Open Loopify and select **Connect Spotify**. For a development-mode app, check that the listening account has access in the app dashboard. [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
 
----
-
-<div align="center">
-
-## 🎯 What is Loopify?
-
-<img align="right" width="400" src="https://user-images.githubusercontent.com/74038190/212749447-bfb7e725-6987-49d9-ae85-2015e3e7cc41.gif">
-
-</div>
-
-**Loopify** is a powerful Chrome extension that lets you loop specific sections of your favorite songs on Spotify! Whether it's that **epic guitar solo**, **catchy chorus**, or **perfect drop**, Loopify helps you create unlimited custom mixes from different songs and replay your favorite moments endlessly.
-
-### ✨ Perfect For:
-- 🎸 **Musicians** practicing specific sections
-- 💃 **Dancers** perfecting choreography
-- 🎤 **Singers** learning lyrics
-- 🎧 **Music lovers** enjoying their favorite moments
-- 🎹 **Producers** studying song structures
-
-<br clear="right"/>
-
----
-
-<div align="center">
-
-## 🚀 Quick Start Guide
-
-<img src="https://user-images.githubusercontent.com/74038190/212284158-e840e285-664b-44d7-b79b-e264b5e54825.gif" width="400">
-
-### Get up and running in just 5 minutes!
-
-</div>
-
----
-
-## 📥 Step 1: Download Loopify (30 seconds)
-
-<img src="https://user-images.githubusercontent.com/74038190/212284087-bbe7e430-757e-4901-90bf-4cd2ce3e1852.gif" width="25"> **Option 1: Git Clone**
-
-```bash
-git clone https://github.com/iayus-grow/Loopify.git
-cd Loopify
+```text
+https://<your-chrome-extension-id>.chromiumapp.org/spotify_callback
 ```
 
-<img src="https://user-images.githubusercontent.com/74038190/212284087-bbe7e430-757e-4901-90bf-4cd2ce3e1852.gif" width="25"> **Option 2: Download ZIP**
+## Capture a cut
 
-Download from [GitHub](https://github.com/iayus-grow/Loopify) and extract it to your desired location.
+Select **Set start** when the phrase begins and **Set end** when it finishes, or drag across the track ruler to mark both boundaries. Select **Start loop** to hear the passage repeat. Under **Edit cut**, you can type exact times, zoom into the selection, or audition from its start. **Recall last loop** restores and plays the last loop you ran on the current track in this deck session.
 
----
+Give the passage a name such as *Verse entrance*, then select **Save cut**. Repeat for the next passage. **Cuts in this track** lists them in playback order. Select a saved cut to revise its boundaries, notes, or color. Choose **Update cut** to keep the edit or **Save as copy** to keep both versions.
 
-## 🎵 Step 2: Create Spotify App (2 minutes)
+Spotify controls operate through the active device. Network and device latency affect when a seek takes effect. **Auto cue** depends on Spotify Audio Analysis access. The 4-, 8-, and 16-second quick cuts work from the playhead using the track duration.
 
-<div align="center">
-<img src="https://user-images.githubusercontent.com/74038190/212749695-a6817c5a-a794-462b-afca-1b5ce31a9685.gif" width="300">
-</div>
+## Build a practice sequence
 
-1. 🌐 Go to [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
-2. ➕ Click **"Create app"**
-3. 📝 Fill in the details:
-   - **App name:** `Loopify`
-   - **App description:** `Loop extension for Spotify`
-   - **Redirect URI:** (leave empty for now - we'll add it later)
-   - **Web API:** ✅ Check this option
-4. 💾 Click **"Save"**
-5. 📋 Copy your **Client ID** (you'll need this in the next step!)
+- **Play cuts** plays the current song’s saved sections in order. Select a cut and use **Move earlier** or **Move later** to change that order.
+- **Loop library** searches saved cuts by track, artist, name, or note. **Undo delete** restores the most recent removal in the current session.
+- **Export cuts** creates a JSON backup containing the timing, order, labels, and notes. Import merges new cut IDs into the library.
+- **Export to playlist** creates a private Spotify playlist with the referenced tracks. Use the JSON backup to preserve the cut boundaries.
 
----
+## Practice a local recording
 
-## ⚙️ Step 3: Configure Extension (1 minute)
+Open **Local practice**, choose a file, and drag across the waveform or enter start and end times. **Play region on repeat** loops the selection. Adjust practice speed from **0.25× to 1.5×** with browser pitch preservation. Enable the speed ramp to increase playback by 0.05× per repeat until normal speed.
 
-<div align="center">
-<img src="https://user-images.githubusercontent.com/74038190/212749171-b84692a8-2848-41a2-99c3-5ffb527abd26.gif" width="300">
-</div>
+For beat-aligned selections, enter the recording’s tempo and the time of a known beat, then enable **Snap to beat** before dragging. Local practice works independently of your Spotify login.
 
-1. 📂 Open `background.js` in any text editor (VS Code, Notepad++, etc.)
-2. 🔍 Find **line 9**:
+## Controls and audio
 
-```javascript
-const CLIENT_ID = 'YOUR_SPOTIFY_CLIENT_ID';
-```
+| Shortcut | Action |
+| --- | --- |
+| Space | Play or pause Spotify |
+| I / O | Capture the start / end point |
+| R | Recall the last loop on this track |
+| 1–9 | Select a saved cut in the current track |
+| Left / Right on a focused marker | Move the boundary by 0.1 seconds. Hold Shift for 1 second. |
 
-3. ✏️ Replace `YOUR_SPOTIFY_CLIENT_ID` with your actual Client ID from Step 2
-4. 💾 **Save the file**
+Shortcuts apply while the deck has focus. Text fields and buttons retain their standard keyboard behavior.
 
-**Example:**
-```javascript
-const CLIENT_ID = 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6';
-```
+Open Loopify from the toolbar **on the Spotify web player tab** to enable **Stereo output**. The two sliders adjust that tab’s left and right channels independently. **Reset to 100%** restores unity gain. **Bypass mixer** returns audio to the normal tab output. Spotify Connect playback on another device uses that device’s audio path. **Pad sound** controls the extension’s optional interface tones separately.
 
----
+## Storage and troubleshooting
 
-## 🔌 Step 4: Install in Chrome (1 minute)
+Spotify tokens, saved cuts, and sound preferences use Chrome extension storage. Export a cut backup before removing the extension or changing Chrome profiles.
 
-<div align="center">
-<img src="https://user-images.githubusercontent.com/74038190/212284136-03988914-d899-44b4-b1d9-4eeccf656e44.gif" width="300">
-</div>
+| Symptom | What to check |
+| --- | --- |
+| The authorization page fails to load | Match the client ID and full callback URI to the same Spotify app. Check the ID of the installed extension after moving its folder. |
+| Spotify connects but playback controls fail | Start playback in Spotify, select the intended device, and check account access. Use **Reconnect** if the session has expired. |
+| A loop ends when the toolbar popup closes | Start the session in **Open deck**. The playback controller runs in the open deck page. |
+| Stereo output asks for a reload | Reload Loopify in `chrome://extensions`, then invoke it from the toolbar on the Spotify tab. |
 
-1. 🌐 Open Chrome and go to: `chrome://extensions`
-2. 🔧 Toggle **"Developer mode"** ON (top-right corner)
-3. 📦 Click **"Load unpacked"**
-4. 📁 Select the **Loopify folder**
-5. ✅ Extension is now installed! Look for the Loopify icon in your toolbar
+## License
 
----
-
-## 🔗 Step 5: Configure Spotify Redirect URI (1 minute)
-
-<div align="center">
-<img src="https://user-images.githubusercontent.com/74038190/212750147-854a394f-fee9-4080-9770-78a4b7ece53f.gif" width="300">
-</div>
-
-1. 📋 In `chrome://extensions`, find **Loopify**
-2. 🆔 Copy the **Extension ID** (long string below the extension name)
-   - Example: `abcdefghijklmnopqrstuvwxyz123456`
-3. 🔗 Create your redirect URI using this format:
-
-```
-https://YOUR_EXTENSION_ID.chromiumapp.org/spotify_callback
-```
-
-**Example:**
-```
-https://abcdefghijklmnopqrstuvwxyz123456.chromiumapp.org/spotify_callback
-```
-
-4. 🌐 Go back to [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
-5. 🎵 Click your **Loopify app** → Click **"Settings"**
-6. 📝 Under **"Redirect URIs"**, paste your complete URI
-7. ➕ Click **"Add"** then **"Save"**
-
----
-
-<div align="center">
-
-## 🎉 Step 6: Start Looping! (30 seconds)
-
-<img src="https://user-images.githubusercontent.com/74038190/212750996-938b257b-266c-45a7-9af7-655341c0f58b.gif" width="400">
-
-</div>
-
-1. 🎵 Go to [open.spotify.com](https://open.spotify.com) and play any song
-2. 🔌 Click the **Loopify icon** in your Chrome toolbar
-3. 🔗 Click **"Connect Spotify"**
-4. ✅ Authorize the app (you'll be redirected back)
-5. 🔄 Click **"Refresh Current Track"**
-6. 🤖 Click **"Auto-suggest loop"** for instant magic
-7. ▶️ Click **"Start Loop"**
-8. 🎊 **Enjoy your perfect loop!**
-
----
-
-<div align="center">
-
-## ⭐ Amazing Features
-
-<img src="https://user-images.githubusercontent.com/74038190/212750672-2f3f2b50-c84f-4ed8-a60a-849ae69ff9df.gif" width="500">
-
-</div>
-
-### 🤖 Auto-Suggest Loop (AI-Powered)
-
-<img align="right" width="350" src="https://user-images.githubusercontent.com/74038190/212749447-bfb7e725-6987-49d9-ae85-2015e3e7cc41.gif">
-
-Our intelligent algorithm analyzes your track's structure and automatically finds the best looping points!
-
-**Features:**
-- 🎼 Analyzes track structure and rhythm
-- 🎯 Finds the perfect 4-bar section
-- 📊 Aligns to musical bars automatically
-- ⚡ One-click perfection
-
-**How to use:**
-1. Play any track
-2. Click "Auto-suggest loop"
-3. Review the suggested section
-4. Click "Start Loop" - That's it!
-
-<br clear="right"/>
-
----
-
-### 🎛️ Manual Loop Control (For Precision Masters)
-
-<img align="left" width="350" src="https://user-images.githubusercontent.com/74038190/212749171-b84692a8-2848-41a2-99c3-5ffb527abd26.gif">
-
-Want complete control? Set your own custom loop points with millisecond precision!
-
-**How to use:**
-1. ▶️ Play your track
-2. ⏸️ Pause at the exact start point you want
-3. 📍 Click **"Set Start"**
-4. ▶️ Play until your desired end point
-5. ⏸️ Pause again
-6. 📍 Click **"Set End"**
-7. 🔁 Click **"Start Loop"**
-8. 🎯 Perfect precision every time!
-
-<br clear="left"/>
-
----
-
-### 💾 Save & Library Management
-
-<div align="center">
-<img src="https://user-images.githubusercontent.com/74038190/212750155-3ceddfbd-19d3-40a3-87af-8d329c8323c4.gif" width="350">
-</div>
-
-Never lose your perfect loops! Save unlimited loops and organize them your way.
-
-**Features:**
-- 💾 **Save unlimited loops** from any song
-- 📚 **Loop Library** - View all your saved loops
-- 🔍 **Search & Filter** - Find loops instantly
-- 🎵 **Create Custom Mixes** - Combine loops from different songs
-- 📋 **Export to Playlists** - Save your mixes as Spotify playlists
-- 🏷️ **Tag & Organize** - Keep everything neat
-
-**How to use:**
-1. Create your perfect loop
-2. Click **"Save Loop"**
-3. Add a name and tags (optional)
-4. Access anytime via **"Open Loop Library"**
-5. Build unlimited custom mixes!
-
----
-
-<div align="center">
-
-## 🎨 Use Cases & Examples
-
-<img src="https://user-images.githubusercontent.com/74038190/212284100-561aa473-3905-4a80-b561-0d28506553ee.gif" width="600">
-
-</div>
-
-### 🎸 For Musicians
-Loop that complex guitar solo or drum fill until you nail it perfectly!
-
-### 💃 For Dancers
-Repeat the exact 8 counts you're working on for your choreography.
-
-### 🎤 For Singers
-Practice difficult vocal runs and lyrics without manually rewinding.
-
-### 🎧 For Music Lovers
-Replay your favorite drop, chorus, or bridge endlessly!
-
-### 🎹 For Producers
-Study song arrangements, transitions, and production techniques.
-
-### 📚 For Students
-Learn music theory by analyzing repeating sections.
-
----
-
-<div align="center">
-
-## 🛠️ Troubleshooting
-
-<img src="https://user-images.githubusercontent.com/74038190/212750680-2b4b3e56-091e-44f9-b2e1-0603156dad6a.gif" width="300">
-
-</div>
-
-### ❌ "Authentication Failed"
-
-**Problem:** Can't connect to Spotify
-
-**Solutions:**
-- ✅ Verify Client ID is correct in `background.js`
-- ✅ Check Redirect URI matches exactly in your Spotify app settings
-- ✅ Make sure you saved both files after making changes
-- ✅ Try reloading the extension in `chrome://extensions`
-
----
-
-### ❌ "No Track Playing"
-
-**Problem:** Extension can't detect your music
-
-**Solutions:**
-- ✅ Open [open.spotify.com](https://open.spotify.com) in Chrome
-- ✅ Make sure a song is actually playing
-- ✅ Click **"Refresh Current Track"** in the extension
-- ✅ Check you're logged into Spotify
-
----
-
-### ❌ "Loop Not Working"
-
-**Problem:** Loop won't start or play
-
-**Solutions:**
-- ✅ **Spotify Premium is required** - Free accounts won't work
-- ✅ Check your internet connection
-- ✅ Try reloading the extension
-- ✅ Make sure the loop points are set correctly
-- ✅ Verify you've authorized the app in Spotify
-
----
-
-### ❌ "Extension Not Loading"
-
-**Problem:** Extension doesn't appear or won't load
-
-**Solutions:**
-- ✅ Make sure you extracted the entire folder
-- ✅ Enable Developer Mode in `chrome://extensions`
-- ✅ Try removing and re-adding the extension
-- ✅ Check Chrome console for error messages
-
----
-
-<div align="center">
-
-## ⚠️ Important Requirements
-
-<img src="https://user-images.githubusercontent.com/74038190/212750147-854a394f-fee9-4080-9770-78a4b7ece53f.gif" width="300">
-
-</div>
-
-### 🎵 Spotify Premium Account Required
-
-This extension requires an active **Spotify Premium subscription** to function. The Spotify Web API playback controls only work with Premium accounts.
-
-**Why Premium?**
-- ✅ Spotify API requires Premium for playback control
-- ✅ Enables precise seek positioning
-- ✅ Allows programmatic track control
-- ❌ Free accounts don't support these features
-
----
-
-### 🌐 Browser Requirements
-
-- ✅ **Google Chrome** (v88 or higher)
-- ✅ **Chromium-based browsers** (Edge, Brave, Opera)
-- ❌ Firefox not supported yet
-
----
-
-<div align="center">
-
-## 🤝 Contributing
-
-<img src="https://user-images.githubusercontent.com/74038190/212284115-f47cd8ff-2ffb-4b04-b5bf-4d1c14c0247f.gif" width="600">
-
-</div>
-
-Want to help make Loopify even better? We welcome contributions!
-
-### 🚀 How to Contribute
-
-```bash
-# Fork the repository
-git clone https://github.com/YOUR_USERNAME/Loopify.git
-
-# Create a feature branch
-git checkout -b feature/amazing-feature
-
-# Make your changes and commit
-git commit -m "Add amazing feature"
-
-# Push to your fork
-git push origin feature/amazing-feature
-
-# Open a Pull Request
-```
-
-### 💡 Ideas for Contributions
-- 🎨 UI/UX improvements
-- 🐛 Bug fixes
-- ✨ New features
-- 📝 Documentation improvements
-- 🌍 Translations
-- ⚡ Performance optimizations
-
----
-
-<div align="center">
-
-## 📞 Support & Community
-
-<img src="https://user-images.githubusercontent.com/74038190/212750672-2f3f2b50-c84f-4ed8-a60a-849ae69ff9df.gif" width="400">
-
-</div>
-
-### Need Help?
-
-🐛 **Report Issues:** [GitHub Issues](https://github.com/iayus-grow/Loopify/issues)
-
-💬 **Questions:** Open a [Discussion](https://github.com/iayus-grow/Loopify/discussions)
-
-📧 **Email:** iayushsharma.2008@gmail.com
-
-⭐ **Star this repo** if you find it useful!
-
----
-
-<div align="center">
-
-## 📜 License
-
-<img src="https://user-images.githubusercontent.com/74038190/212284136-03988914-d899-44b4-b1d9-4eeccf656e44.gif" width="300">
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 🎵 Made with ❤️ for Music Lovers
-
-<img src="https://user-images.githubusercontent.com/74038190/212748830-4c709398-a386-4761-84d7-9e10b98fbe6e.gif" width="600">
-
-### Happy Looping! 🎧✨
-
-**Remember:** Practice makes perfect, and with Loopify, you can practice perfectly! 🎯
-
-<img src="https://user-images.githubusercontent.com/74038190/212284100-561aa473-3905-4a80-b561-0d28506553ee.gif" width="600">
-
-[![Star on GitHub](https://img.shields.io/github/stars/iayus-grow/Loopify?style=social)](https://github.com/iayus-grow/Loopify)
-[![Fork on GitHub](https://img.shields.io/github/forks/iayus-grow/Loopify?style=social)](https://github.com/iayus-grow/Loopify/fork)
-[![Follow](https://img.shields.io/github/followers/iayus-grow?style=social)](https://github.com/iayus-grow)
-
----
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=1DB954&height=120&section=footer&text=Rock%20On!%20🤘&fontSize=30&fontColor=fff&animation=twinkling" width="100%">
-
-</div>
+Loopify is distributed under the [MIT License](LICENSE).

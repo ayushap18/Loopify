@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Local practice · Loopify</title><link rel="stylesheet" href="styles.css">
+<body class="practice"><header><h1>Local practice</h1></header>
+<label>Open audio file <input type="file" accept="audio/*" id="file"></label>
+<p role="status" id="status">Choose a file to draw its waveform.</p>
+<fieldset id="tools" disabled><legend>Loop region</legend>
+<canvas id="wave" width="960" height="160" aria-label="Drag to select a region. Use the start and end fields for keyboard editing."></canvas>
+<div class="fields"><label>Start (s)<input type="number" id="start" min="0" step=".01"></label><label>End (s)<input type="number" id="end" min="0" step=".01"></label>
+<label>Tempo (BPM)<input id="bpm" type="number" min="20" max="400" value="120"></label>
+<label>Beat origin (s)<input type="number" id="origin" value="0" min="0" step=".01"></label></div>
+<label><input type="checkbox" id="snap"> Snap to beat</label>
+<p><button id="repeat">Play region on repeat</button> <button id="stop">Stop</button></p>
+<label>Practice speed <input id="speed" type="range" min=".25" max="1.5" step=".05" value="1"><output id="rate">1.00×</output></label>
+<p><label><input type="checkbox" id="ramp"> Increase speed by 5% each repeat (up to 1×)</label></p></fieldset>
+<script src="practice.js"></script></body></html>
