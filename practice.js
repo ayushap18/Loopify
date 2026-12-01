@@ -28,13 +28,15 @@ function draw() {
 byId('file').onchange = async event => {
   const generationId = ++generation;
   stop();
+  dragStart = null;
   buffer = null;
   draw();
   byId('tools').disabled = true;
   const file = event.target.files[0];
-  if (!file) return;
-  const context = new AudioContext();
+  if (!file) { byId('status').textContent = 'Choose a file to draw its waveform.'; return; }
+  let context;
   try {
+    context = new AudioContext();
     byId('status').textContent = 'Reading audio…';
     const decoded = await context.decodeAudioData(await file.arrayBuffer());
     if (generationId !== generation) return;
@@ -54,7 +56,7 @@ byId('file').onchange = async event => {
     byId('status').textContent = file.name;
     draw();
   } catch { if (generationId === generation) byId('status').textContent = 'Unable to decode this audio file.'; }
-  finally { await context.close(); }
+  finally { await context?.close(); }
 };
 function point(event) {
   const bounds=canvas.getBoundingClientRect();
@@ -70,7 +72,7 @@ canvas.onpointerdown = e=>{
   canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove = e=>{
-  if(dragStart==null)return;
+  if (!buffer || dragStart == null) return;
   const t=point(e);
   byId('start').value=Math.min(t,dragStart).toFixed(3);
   byId('end').value=Math.max(t,dragStart).toFixed(3);

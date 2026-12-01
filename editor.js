@@ -4,14 +4,13 @@ function rememberDeleted(cuts) {
   removedCuts = [...cuts];
   undoButton.hidden = !cuts.length;
 }
-async function persistLibrary() {
-  await chrome.storage.local.set({loopify_loops:savedLoops});
-  renderLibrary();
-}
 undoButton.onclick = async () => {
-  savedLoops.push(...removedCuts.filter(cut => !savedLoops.some(item => item.id === cut.id)));
-  rememberDeleted([]);
-  await persistLibrary();
+  const toRestore = removedCuts;
+  await updateLibrary(cuts => {
+    const ids = new Set(cuts.map(cut => cut.id));
+    return [...cuts, ...toRestore.filter(cut => !ids.has(cut.id))];
+  });
+  if (removedCuts === toRestore) rememberDeleted([]);
 };
 $('#openDeck').onclick = async () => {
   if (!chrome.tabs.create) return window.open(location.href);
@@ -45,11 +44,16 @@ $('#duplicate').onclick = () => {
 };
 $('#audition').onclick = async () => {
   if (!currentTrack || suggestedStart == null || sequence || isLooping) return;
+  const track = currentTrack;
+  const position = Math.round(suggestedStart * 1000);
   const epoch = claimTransport();
   const access = await getToken();
-  if (epoch !== transportEpoch || !access) return;
-  const r = await spotifyFetch('https://api.spotify.com/v1/me/player/play',{method:'PUT',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({uris:[currentTrack.uri],position_ms:Math.round(suggestedStart*1000)})});
-  if (r.ok) setClock(suggestedStart*1000,true);
+  if (epoch !== transportEpoch || !access || currentTrack?.id !== track.id) return;
+  const r = await spotifyFetch('https://api.spotify.com/v1/me/player/play', {
+    method:'PUT',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},
+    body:JSON.stringify({uris:[track.uri],position_ms:position})
+  }, epoch);
+  if (r.ok && epoch === transportEpoch) setClock(position,true);
 };
 $('#resetLevels').onclick = async () => {
   if (!mixerActive) return;
@@ -70,10 +74,11 @@ $('#restore').onchange = async event => {
     if (!file || file.size > 5000000) throw new Error('Choose a cut backup under 5 MB.');
     const {version,cuts} = JSON.parse(await file.text());
     if (version !== 1 || !Array.isArray(cuts) || !cuts.every(c => c && typeof c.id === 'string' && typeof c.trackId === 'string' && c.uri === 'spotify:track:'+c.trackId && typeof c.name === 'string' && Array.isArray(c.artists) && c.artists.every(a=>typeof a === 'string') && Number.isFinite(c.start) && Number.isFinite(c.end) && c.start >= 0 && c.end > c.start && [c.note,c.label].every(v=>v == null || typeof v === 'string'))) throw new Error('Invalid cut backup.');
-    const merged = new Map(savedLoops.map(c=>[c.id,c]));
-    for (const cut of cuts) if (!merged.has(cut.id)) merged.set(cut.id,cut);
-    savedLoops = [...merged.values()];
-    await persistLibrary();
+    await updateLibrary(existing => {
+      const merged = new Map(existing.map(cut => [cut.id,cut]));
+      for (const cut of cuts) if (!merged.has(cut.id)) merged.set(cut.id,cut);
+      return [...merged.values()];
+    });
     log('Cut backup imported');
   } catch(error) { log(error.message); }
   finally { event.target.value = ''; }
@@ -103,11 +108,18 @@ $('#zoom').onclick = () => {
 };
 for(const [id,delta] of [['#earlier',-1],['#later',1]]) {
   $(id).onclick = async () => {
-    const list=cutsForTrack(), at=list.findIndex(c=>c.id===editingCut);
-    if(at<0 || !list[at+delta])return;
-    const a=savedLoops.indexOf(list[at]), b=savedLoops.indexOf(list[at+delta]);
-    [savedLoops[a],savedLoops[b]]=[savedLoops[b],savedLoops[a]];
-    await persistLibrary();
+    const trackId = currentTrack?.id;
+    const selectedId = editingCut;
+    await updateLibrary(cuts => {
+      const list = cuts.filter(cut => cut.trackId === trackId);
+      const at = list.findIndex(cut => cut.id === selectedId);
+      if (at < 0 || !list[at + delta]) return cuts;
+      const ordered = [...cuts];
+      const a = cuts.indexOf(list[at]);
+      const b = cuts.indexOf(list[at + delta]);
+      [ordered[a],ordered[b]] = [ordered[b],ordered[a]];
+      return ordered;
+    });
   };
 }
 

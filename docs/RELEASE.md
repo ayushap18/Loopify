@@ -1,7 +1,13 @@
-# Distribution review
+# Packaging and distribution
 
-Loopify is an unpacked development build. The Spotify app dashboard showed Development mode and five tester slots. A public release needs a separate quota decision. Spotify currently accepts extended quota applications from eligible organizations. A working developer account or client ID alone does not establish eligibility. [Spotify quota modes](https://developer.spotify.com/documentation/web-api/concepts/quota-modes)
+Build the extension from the repository root with Python 3.9 or later:
 
-Spotify restricts segueing, mixing and overlapping its content. Sequential cross-track playback, pad sounds during playback, and routing streaming audio through a stereo processor need scope review before distribution. Keep recording, tempo processing and waveform generation in local-file practice. This review does not establish Spotify approval. [Spotify compliance guidance](https://developer.spotify.com/compliance-tips)
+```sh
+python3 scripts/package_extension.py docs/downloads/Loopify-1.1.0.zip
+```
 
-The Chrome Web Store requires disclosure even for data processed locally. Before submitting a listing, publish the privacy notice at a stable URL, complete the listing disclosures, justify each permission, and verify the listing matches the shipped build. [Chrome user data guidance](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq)
+The script produces a deterministic ZIP, validates its entries, and prints a SHA-256 checksum. The archive has `manifest.json` at its root. It includes the extension runtime, icons, quick start, and license. Update the version in `manifest.json`, rebuild the ZIP, and update the website and README download links together.
+
+Chrome supports loading the extracted package from `chrome://extensions` in Developer mode. For a Chrome Web Store submission, complete the store listing and privacy disclosures, justify requested permissions, and test the exact build submitted for review. The public privacy notice is available on the launch site. [Chrome Web Store publishing](https://developer.chrome.com/docs/webstore/publish) · [Loopify privacy notice](https://ayushap18.github.io/Loopify/privacy.html)
+
+Spotify account access depends on the app’s quota mode. Development apps can work for authorized testers. Wider distribution requires an independent eligibility and policy review. Spotify restricts mixing or overlapping its content, so review cross-track sequencing and the stereo processing of captured Spotify audio before a Store submission. Keep recording, tempo processing, and waveform generation in local-file practice. [Spotify quota modes](https://developer.spotify.com/documentation/web-api/concepts/quota-modes) · [Spotify Developer Policy](https://developer.spotify.com/policy)

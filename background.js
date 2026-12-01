@@ -10,21 +10,14 @@ const CLIENT_ID = '41c1eb470de64ba4ab444a32b118437c'; // Your Spotify Client ID
 const AUTH_ENDPOINT = 'https://accounts.spotify.com/authorize';
 const TOKEN_ENDPOINT = 'https://accounts.spotify.com/api/token';
 const SCOPES = [
-  'streaming',
   'user-read-playback-state',
   'user-modify-playback-state',
-  'user-read-currently-playing',
-  'playlist-modify-private',
-  'playlist-modify-public'
+  'playlist-modify-private'
 ].join(' ');
 
-function randString(length = 64) {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
-  let out = '';
-  const arr = new Uint8Array(length);
-  crypto.getRandomValues(arr);
-  for (let i = 0; i < length; i++) out += chars[arr[i] % chars.length];
-  return out;
+function randomBase64Url(bytes) {
+  const data = crypto.getRandomValues(new Uint8Array(bytes));
+  return btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 async function sha256Base64Url(str) {
@@ -39,64 +32,68 @@ async function sha256Base64Url(str) {
 }
 
 async function startAuthInteractive() {
-  const state = randString(16);
-  const codeVerifier = randString(128);
+  const state = randomBase64Url(24);
+  const codeVerifier = randomBase64Url(64);
   const codeChallenge = await sha256Base64Url(codeVerifier);
-
-  await chrome.storage.local.set({ pkce_verifier: codeVerifier, oauth_state: state });
-
   const redirectUri = chrome.identity.getRedirectURL('spotify_callback');
   const authUrl = `${AUTH_ENDPOINT}?response_type=code&client_id=${encodeURIComponent(CLIENT_ID)}&scope=${encodeURIComponent(SCOPES)}&redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}&code_challenge_method=S256&code_challenge=${encodeURIComponent(codeChallenge)}`;
 
-  try {
-    const result = await chrome.identity.launchWebAuthFlow({ interactive: true, url: authUrl });
-    const url = new URL(result);
-    const code = url.searchParams.get('code');
-    const returnedState = url.searchParams.get('state');
-
-    const stored = await chrome.storage.local.get(['oauth_state', 'pkce_verifier']);
-    if (returnedState !== stored.oauth_state) throw new Error('Invalid state returned');
-
-    if (url.searchParams.get('error')) throw new Error('Spotify returned ' + url.searchParams.get('error'));
-    if (!code) throw new Error('Spotify returned without an authorization code');
-
-    const body = new URLSearchParams();
-    body.set('grant_type', 'authorization_code');
-    body.set('code', code);
-    body.set('redirect_uri', redirectUri);
-    body.set('client_id', CLIENT_ID);
-    body.set('code_verifier', stored.pkce_verifier);
-
-    const resp = await fetch(TOKEN_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
-    if (!resp.ok) throw new Error('Token exchange failed: ' + await resp.text());
-    const tokens = await resp.json();
-    const expires_at = Date.now() + (tokens.expires_in * 1000);
-    await chrome.storage.local.set({ spotify_tokens: tokens, spotify_expires_at: expires_at });
-    // cleanup
-    await chrome.storage.local.remove(['pkce_verifier', 'oauth_state']);
-    return tokens;
-  } catch (err) {
-    console.error('Auth error', err);
-    throw err;
+  const result = await chrome.identity.launchWebAuthFlow({ interactive: true, url: authUrl });
+  const url = new URL(result);
+  const expected = new URL(redirectUri);
+  if (url.origin !== expected.origin || url.pathname !== expected.pathname || url.searchParams.get('state') !== state) {
+    throw new Error('Invalid Spotify authorization callback');
   }
+  if (url.searchParams.has('error')) throw new Error('Spotify authorization was not granted.');
+  const code = url.searchParams.get('code');
+  if (!code) throw new Error('Spotify returned without an authorization code.');
+
+  const body = new URLSearchParams({
+    grant_type: 'authorization_code', code, redirect_uri: redirectUri,
+    client_id: CLIENT_ID, code_verifier: codeVerifier
+  });
+  return exchangeTokens(body);
 }
 
-async function refreshAccessToken() {
-  const data = await chrome.storage.local.get(['spotify_tokens']);
-  if (!data.spotify_tokens || !data.spotify_tokens.refresh_token) throw new Error('No refresh token available');
-  const body = new URLSearchParams();
-  body.set('grant_type', 'refresh_token');
-  body.set('refresh_token', data.spotify_tokens.refresh_token);
-  body.set('client_id', CLIENT_ID);
-
-  const resp = await fetch(TOKEN_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
-  if (!resp.ok) throw new Error('Refresh failed: ' + await resp.text());
+async function exchangeTokens(body, previous) {
+  const resp = await fetch(TOKEN_ENDPOINT, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString()
+  });
+  if (!resp.ok) throw new Error('Spotify token request failed (' + resp.status + ').');
   const tokens = await resp.json();
-  // merge tokens: Spotify may return a new access_token + expires_in, sometimes a new refresh_token
-  const merged = { ...data.spotify_tokens, ...tokens };
-  const expires_at = Date.now() + (tokens.expires_in * 1000);
-  await chrome.storage.local.set({ spotify_tokens: merged, spotify_expires_at: expires_at });
-  return merged;
+  const refreshToken = tokens.refresh_token ?? previous?.refresh_token;
+  if (!tokens.access_token || !refreshToken || !Number.isFinite(tokens.expires_in) || tokens.expires_in <= 0) {
+    throw new Error('Spotify returned an incomplete token response.');
+  }
+  const next = { access_token: tokens.access_token, refresh_token: refreshToken };
+  await chrome.storage.local.set({
+    spotify_tokens: next, spotify_expires_at: Date.now() + tokens.expires_in * 1000
+  });
+  return next.access_token;
+}
+
+let authQueue = Promise.resolve();
+function queueAuth(command) {
+  const result = authQueue.then(command);
+  authQueue = result.catch(() => {});
+  return result;
+}
+
+async function getAccessToken() {
+  const {spotify_tokens: tokens, spotify_expires_at: expiresAt} =
+    await chrome.storage.local.get(['spotify_tokens', 'spotify_expires_at']);
+  if (!tokens) throw new Error('No tokens');
+  if (tokens.access_token && expiresAt > Date.now() + 60000) return tokens.access_token;
+  return queueAuth(async () => {
+    const {spotify_tokens: current, spotify_expires_at: expiry} =
+      await chrome.storage.local.get(['spotify_tokens', 'spotify_expires_at']);
+    if (!current?.refresh_token) throw new Error('No tokens');
+    if (current.access_token && expiry > Date.now() + 60000) return current.access_token;
+    const body = new URLSearchParams({
+      grant_type: 'refresh_token', refresh_token: current.refresh_token, client_id: CLIENT_ID
+    });
+    return exchangeTokens(body, current);
+  });
 }
 
 let mixerQueue = Promise.resolve();
@@ -152,24 +149,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (msg?.type === 'GET_AUTH_SETUP') {
         return sendResponse({ clientId: CLIENT_ID, redirectUri: chrome.identity.getRedirectURL('spotify_callback') });
       }
-      if (msg?.type === 'START_AUTH') {
-        const t = await startAuthInteractive();
-        sendResponse({ ok: true, tokens: t });
-        return;
-      }
-      if (msg?.type === 'GET_TOKEN') {
-        const data = await chrome.storage.local.get(['spotify_tokens', 'spotify_expires_at']);
-        if (!data.spotify_tokens) return sendResponse({ ok: false, error: 'No tokens' });
-        if (Date.now() > (data.spotify_expires_at - 60000)) {
-          // refresh
-          const t = await refreshAccessToken();
-          return sendResponse({ ok: true, tokens: t });
-        } else {
-          return sendResponse({ ok: true, tokens: data.spotify_tokens });
-        }
+      if (msg?.type === 'START_AUTH' || msg?.type === 'GET_TOKEN') {
+        const access_token = msg.type === 'START_AUTH'
+          ? await queueAuth(startAuthInteractive)
+          : await getAccessToken();
+        return sendResponse({ ok: true, tokens: { access_token } });
       }
       if (msg?.type === 'CLEAR_TOKENS') {
-        await chrome.storage.local.remove(['spotify_tokens', 'spotify_expires_at']);
+        await queueAuth(() => chrome.storage.local.remove(['spotify_tokens', 'spotify_expires_at']));
         return sendResponse({ ok: true });
       }
       sendResponse({ ok: false, error: 'unknown message' });

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy | Loopify</title>
+  <link rel="icon" href="site/mark.png?v=brand">
+  <link rel="stylesheet" href="site/pico.min.css">
+  <link rel="stylesheet" href="site/launch.css?v=sessions">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="shell" aria-label="Main navigation">
+      <a class="brand" href="./"><img src="site/mark.png?v=brand" width="30" height="30" alt=""><img width="106" height="30" src="site/wordmark.png" alt="Loopify"></a>
+      <div class="nav-links"><a href="guide.html">Setup guide</a><a href="https://github.com/ayushap18/Loopify">GitHub</a></div>
+    </nav>
+  </header>
+  <main class="shell">
+    <section class="workflow">
+      <p class="eyebrow">Data handling</p>
+      <h1>Privacy</h1>
+      <h2>Spotify access</h2>
+      <p>When you connect, Loopify requests Spotify playback and playlist permissions. It stores authorization tokens in Chrome extension storage and sends access tokens to Spotify to read playback and control your active device. Album covers are loaded from Spotify-provided URLs. Playlist export sends track references to Spotify.</p>
+      <h2>Local data and audio</h2>
+      <p>Cut names, notes, timestamps, track references, and preferences are stored in your browser. JSON export saves a file you control. The stereo mixer processes the selected Spotify tab’s audio locally in an offscreen extension document. Local practice decodes only the files you select. Loopify does not upload these recordings to a service.</p>
+      <h2>Removing data and access</h2>
+      <p>Use Loopify’s library controls to delete cuts. Uninstalling clears extension storage. Remove the app from your Spotify account’s app access settings to withdraw authorization.</p>
+      <h2>Launch website</h2>
+      <p>The launch site is hosted on GitHub Pages. Its update panel fetches public repository activity from GitHub and its demo loads bundled audio. The site does not require a Loopify account.</p>
+    </section>
+  </main>
+</body>
+</html>

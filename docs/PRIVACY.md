@@ -1,6 +1,6 @@
 # Loopify data handling
 
-Loopify requests playback and playlist access from Spotify when you connect. The extension stores the authorization response, including the refresh token, in local Chrome extension storage. It sends access tokens to Spotify to read playback state and control the active device. Album covers load from the artwork URLs returned by Spotify. The player integration injects its SDK loader and supplies the current access token to the injected extension script.
+Loopify requests playback and playlist access from Spotify when you connect. The extension stores the authorization response, including the refresh token, in local Chrome extension storage. It sends access tokens to Spotify to read playback state and control the active device. Album covers load from the artwork URLs returned by Spotify. The extension uses Spotify’s Web API for playback commands.
 
 Cut names, notes, track references, timing and interface preferences are stored in the browser. Playlist export sends track references to Spotify. JSON export creates a file you control. The deck uses local browser state to coordinate transport commands and rate limiting.
 

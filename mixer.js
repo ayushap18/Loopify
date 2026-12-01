@@ -6,7 +6,7 @@ async function disconnectOutput() {
   const {context, stream} = graph;
   graph = null;
   stream.getTracks().forEach(track => track.stop());
-  await context.close();
+  if (context && context.state !== 'closed') await context.close();
 }
 
 async function connectOutput(streamId) {
@@ -14,9 +14,10 @@ async function connectOutput(streamId) {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio:{mandatory:{chromeMediaSource:'tab', chromeMediaSourceId:streamId}}, video:false
   });
-  const context = new AudioContext();
-  graph = {context, stream};
+  graph = {stream};
   try {
+    const context = new AudioContext();
+    graph.context = context;
     const source = context.createMediaStreamSource(stream);
     const stereo = context.createGain();
     stereo.channelCount = 2;
@@ -35,7 +36,7 @@ async function connectOutput(streamId) {
     await context.resume();
     if (context.state !== 'running') throw new Error('Chrome could not start stereo output.');
     stream.getAudioTracks()[0].addEventListener('ended', () => {
-      if (graph?.stream === stream) disconnectOutput();
+      if (graph?.stream === stream) disconnectOutput().catch(() => {});
     });
   } catch (error) {
     await disconnectOutput();

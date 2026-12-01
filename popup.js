@@ -2,7 +2,7 @@
   popup.js
   - UI glue
   - Uses background message API to get valid token
-  - Controls playback via Spotify Web API + the injected player
+  - Controls playback via the Spotify Web API
   - Stores saved loops in chrome.storage.local under 'loopify_loops'
 */
 
@@ -44,12 +44,14 @@ let ownership;
 function sharedDeadline() {
   return sharedTransport ? Number(localStorage.getItem('spotifyRetryAfter')) || 0 : 0;
 }
-async function spotifyFetch(url, options) {
+async function spotifyFetch(url, options, epoch = transportEpoch) {
   const put = options?.method === 'PUT' && url.startsWith('https://api.spotify.com/v1/me/player/');
-  if (!put || !sharedTransport) return requestSpotify(url, options);
+  if (!put) return requestSpotify(url, options);
+  if (epoch !== transportEpoch) throw new Error('Playback command was superseded.');
+  if (!sharedTransport) return requestSpotify(url, options);
   const owner = ownership;
   return navigator.locks.request('loopify-player-command', async () => {
-    if (!owner || owner !== localStorage.getItem('transportOwner')) throw new Error('Playback moved to another deck.');
+    if (epoch !== transportEpoch || !owner || owner !== localStorage.getItem('transportOwner')) throw new Error('Playback moved to another deck.');
     const requestUrl = new URL(url);
     if (lastDevice) requestUrl.searchParams.set('device_id', lastDevice);
     return requestSpotify(requestUrl.href, options);
@@ -95,7 +97,6 @@ async function init() {
     $('#playerArea').disabled = false;
     btnRefreshTrack.disabled = false;
     btnConnect.textContent = 'Reconnect';
-    injectPlayerScript(token);
     await refreshCurrentTrack();
     loadLibrary();
   } else {
@@ -113,7 +114,6 @@ btnConnect.addEventListener('click', async () => {
     $('#playerArea').disabled = false;
     btnRefreshTrack.disabled = false;
     btnConnect.textContent = 'Reconnect';
-    injectPlayerScript(token);
     await refreshCurrentTrack();
     loadLibrary();
   } else {
@@ -136,7 +136,9 @@ async function refreshCurrentTrack() {
 async function readCurrentTrack() {
   token = await getToken();
   if (!token) return log('No token');
+  const epoch = transportEpoch;
   const r = await spotifyFetch('https://api.spotify.com/v1/me/player', { headers: { Authorization: 'Bearer '+token }});
+  if (epoch !== transportEpoch) return;
   if (!r.ok) {
     if (r.status === 429) retryAfter = Date.now() + (Number(r.headers.get('Retry-After')) || 5) * 1000;
     setClock(positionMs(), false);
@@ -144,6 +146,7 @@ async function readCurrentTrack() {
     return;
   }
   const data = r.ok && r.status !== 204 ? await r.json() : null;
+  if (epoch !== transportEpoch) return;
   const track = data?.item;
   if (sequence && sequenceTrackId && track?.id !== sequenceTrackId && currentTrack?.id !== track?.id) sequence.abort('device');
   if (loopStarting && currentTrack?.id !== track?.id) transportEpoch++;
@@ -183,10 +186,14 @@ async function readCurrentTrack() {
 btnSuggest.addEventListener('click', async () => {
   if (!currentTrack) await refreshCurrentTrack();
   if (!currentTrack) return log('No track to suggest for');
-  token = await getToken();
-  const r = await spotifyFetch(`https://api.spotify.com/v1/audio-analysis/${currentTrack.id}`, { headers: { Authorization: 'Bearer '+token }});
+  const track = currentTrack;
+  const access = await getToken();
+  if (!access || currentTrack?.id !== track.id) return;
+  const r = await spotifyFetch(`https://api.spotify.com/v1/audio-analysis/${track.id}`, { headers: { Authorization: 'Bearer '+access }});
+  if (currentTrack?.id !== track.id) return;
   if (!r.ok) { $('#precision').open = true; return log('Analysis unavailable. Choose a quick cut from the playhead.'); }
   const analysis = await r.json();
+  if (currentTrack?.id !== track.id) return;
   if (!analysis.sections || !analysis.sections.length) return log('No sections found in analysis');
   // pick the longest section and propose a 4-bar window or whole section if short
   const longest = analysis.sections.reduce((a,b)=> a.duration > b.duration ? a : b);
@@ -230,17 +237,19 @@ if (transportBus) transportBus.onmessage = () => {
 };
 let transportBusy = false;
 $('#playPause').addEventListener('click', async () => {
-  const play = !advancing;
-  claimTransport();
+  if (sequence) { sequence.abort(); return; }
+  const play = !advancing && !isLooping;
+  const epoch = claimTransport();
   transportBusy = true;
   $('#playPause').disabled = true;
   try {
     if (!play && isLooping) btnStopLoop.click();
-    if (!play && sequence) { sequence.abort(); return; }
     const access = await getToken();
+    if (!access || epoch !== transportEpoch) return;
     const response = await spotifyFetch('https://api.spotify.com/v1/me/player/' + (play ? 'play' : 'pause'), {
       method:'PUT',headers:{Authorization:'Bearer '+access}
-    });
+    }, epoch);
+    if (epoch !== transportEpoch) return;
     if (!response.ok) throw new Error('Select an active Spotify device and retry (' + response.status + ').');
     setClock(positionMs(), play);
   } catch (error) { log(error.message); }
@@ -265,8 +274,8 @@ function positionMs() {
 }
 function drawClock() {
   const ms = positionMs();
-  $('#elapsed').textContent = Math.floor(ms / 60000) + ':' + ((ms % 60000) / 1000).toFixed(1).padStart(4,'0');
-  $('#playhead').hidden = !currentTrack;
+  const tenths = Math.round(ms / 100);
+  $('#elapsed').textContent = Math.floor(tenths / 600) + ':' + ((tenths % 600) / 10).toFixed(1).padStart(4,'0');
   $('#playhead').hidden = !currentTrack || ms/1000 < viewStart || ms/1000 > viewEnd;
   $('#playhead').style.left = 100*(ms/1000-viewStart)/(viewEnd-viewStart || 1)+'%';
 }
@@ -359,51 +368,65 @@ function updateStartEndUI() {
 btnStartLoop.addEventListener('click', async () => {
   if (!currentTrack || suggestedStart == null || suggestedEnd == null) return log('Missing data to start loop');
   if (isLooping || loopStarting || mashupPlaying) return;
+  const track = currentTrack;
+  const start = suggestedStart;
+  const end = suggestedEnd;
+  const startMs = Math.round(start * 1000);
+  const segMs = Math.max(100, Math.round((end - start) * 1000));
   const epoch = claimTransport();
   loopStarting = true;
   try {
-  token = await getToken();
-  if (epoch !== transportEpoch || !currentTrack) return;
-  const startMs = Math.floor(suggestedStart * 1000);
-  // Play track at desired start
-  const playback = await spotifyFetch('https://api.spotify.com/v1/me/player/play', { method: 'PUT', headers: { Authorization: 'Bearer '+token, 'Content-Type':'application/json' }, body: JSON.stringify({ uris: [currentTrack.uri], position_ms: startMs })});
-  if (epoch !== transportEpoch) return;
-  if (!playback.ok) return log('Playback could not start. Check your active Spotify device.');
-  // Start scheduler using player_state_changed via injected player if available; fallback to polling seek
-  const segMs = Math.max(100, Math.floor((suggestedEnd - suggestedStart) * 1000));
-  setClock(startMs, true);
-  lastLoop = {trackId:currentTrack.id,start:suggestedStart,end:suggestedEnd};
-  isLooping = true;
-  updateStartEndUI();
-  document.body.classList.add('loop-active');
-  $('#transportStatus').textContent = 'Loop active';
-  btnSetStart.disabled = btnSetEnd.disabled = btnSuggest.disabled = true;
-  btnStopLoop.disabled = false;
-  btnStartLoop.disabled = true;
-  // schedule periodic seeks slightly before end
-  const cycle = async () => {
-    if (!isLooping) return;
-    const run = loopIntervalHandle;
-    try {
-      // seek back to start
-      const response = await spotifyFetch(`https://api.spotify.com/v1/me/player/seek?position_ms=${startMs}`, { method: 'PUT', headers: { Authorization: 'Bearer '+token }});
-      if (run !== loopIntervalHandle) return;
-      if (!response.ok) { btnStopLoop.click(); return log('Loop interrupted by Spotify'); }
-      setClock(startMs,true);
-      await refreshCurrentTrack();
-    } catch (e) {
-      if (run === loopIntervalHandle) btnStopLoop.click();
-      return log('Loop stopped: '+e.message);
-    }
-    if (run === loopIntervalHandle && isLooping) loopIntervalHandle = setTimeout(cycle,Math.max(200,startMs+segMs-positionMs()));
-  };
-  loopIntervalHandle = setTimeout(cycle,segMs);
-  log('Loop started');
-  } finally { loopStarting = false; }
+    const access = await getToken();
+    if (!access || epoch !== transportEpoch || currentTrack?.id !== track.id) return;
+    const playback = await spotifyFetch('https://api.spotify.com/v1/me/player/play', {
+      method:'PUT', headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},
+      body:JSON.stringify({uris:[track.uri], position_ms:startMs})
+    }, epoch);
+    if (epoch !== transportEpoch) return;
+    if (!playback.ok) return log('Playback could not start. Check your active Spotify device.');
+
+    suggestedStart = start;
+    suggestedEnd = end;
+    setClock(startMs, true);
+    lastLoop = {trackId:track.id,start,end};
+    isLooping = true;
+    updateStartEndUI();
+    document.body.classList.add('loop-active');
+    $('#transportStatus').textContent = 'Loop active';
+    btnSetStart.disabled = btnSetEnd.disabled = btnSuggest.disabled = true;
+    btnStopLoop.disabled = false;
+    btnStartLoop.disabled = true;
+
+    const cycle = async () => {
+      if (!isLooping || epoch !== transportEpoch) return;
+      const run = loopIntervalHandle;
+      try {
+        const latestAccess = await getToken();
+        if (run !== loopIntervalHandle || epoch !== transportEpoch) return;
+        if (!latestAccess) throw new Error('Reconnect Spotify to continue.');
+        const response = await spotifyFetch(`https://api.spotify.com/v1/me/player/seek?position_ms=${startMs}`, {
+          method:'PUT', headers:{Authorization:'Bearer '+latestAccess}
+        }, epoch);
+        if (run !== loopIntervalHandle || epoch !== transportEpoch) return;
+        if (!response.ok) { btnStopLoop.click(); return log('Loop interrupted by Spotify'); }
+        setClock(startMs,true);
+        await refreshCurrentTrack();
+      } catch (error) {
+        if (run === loopIntervalHandle) btnStopLoop.click();
+        return log('Loop stopped: '+error.message);
+      }
+      if (run === loopIntervalHandle && isLooping && epoch === transportEpoch) {
+        loopIntervalHandle = setTimeout(cycle,Math.max(200,startMs+segMs-positionMs()));
+      }
+    };
+    loopIntervalHandle = setTimeout(cycle,segMs);
+    log('Loop started');
+  } catch (error) { log(error.message); }
+  finally { loopStarting = false; }
 });
 
 btnStopLoop.addEventListener('click', () => {
-  if (loopIntervalHandle) clearInterval(loopIntervalHandle);
+  if (loopIntervalHandle) clearTimeout(loopIntervalHandle);
   loopIntervalHandle = null;
   isLooping = false;
   document.body.classList.remove('loop-active');
@@ -428,18 +451,22 @@ btnSaveLoop.addEventListener('click', async () => {
     end: suggestedEnd,
     createdAt: Date.now()
   };
-  const previous = savedLoops.find(cut => cut.id === editingCut && cut.trackId === rec.trackId);
-  if (previous) Object.assign(previous, {start:rec.start, end:rec.end,label:rec.label,note:rec.note,color:rec.color});
-  else savedLoops.push(rec);
+  const selectedId = editingCut;
+  const fields = {start:rec.start, end:rec.end,label:rec.label,note:rec.note,color:rec.color};
+  let updated = false;
+  await updateLibrary(cuts => {
+    const matches = cut => cut.id === selectedId && cut.trackId === rec.trackId;
+    updated = cuts.some(matches);
+    return updated ? cuts.map(cut => matches(cut) ? {...cut,...fields} : cut) : [...cuts,rec];
+  });
   editingCut = null;
   $('#cutName').value = $('#cutNote').value = '';
-  await chrome.storage.local.set({loopify_loops: savedLoops});
-  renderLibrary();
+  renderTrackCuts();
   if (!isLooping) {
     suggestedStart = suggestedEnd = null;
     updateStartEndUI();
   }
-  log(previous ? 'Cut updated' : 'Cut saved');
+  log(updated ? 'Cut updated' : 'Cut saved');
 });
 
 btnOpenLibrary.addEventListener('click', () => {
@@ -479,12 +506,29 @@ btnCreatePlaylist.addEventListener('click', async () => {
 });
 
 btnClearLibrary.addEventListener('click', async () => {
-  rememberDeleted(savedLoops);
-  savedLoops = [];
-  await chrome.storage.local.set({loopify_loops: savedLoops});
-  renderLibrary();
+  let removed;
+  await updateLibrary(cuts => {
+    removed = cuts;
+    return [];
+  });
+  rememberDeleted(removed);
   log('Cleared saved loops');
 });
+
+let libraryQueue = Promise.resolve();
+function updateLibrary(change) {
+  const write = async () => {
+    const data = await chrome.storage.local.get(['loopify_loops']);
+    const next = change(data.loopify_loops || []);
+    await chrome.storage.local.set({loopify_loops:next});
+    savedLoops = next;
+    renderLibrary();
+  };
+  if (sharedTransport) return navigator.locks.request('loopify-cut-library', write);
+  const result = libraryQueue.then(write);
+  libraryQueue = result.catch(() => {});
+  return result;
+}
 
 async function loadLibrary() {
   const data = await chrome.storage.local.get(['loopify_loops']);
@@ -555,10 +599,12 @@ function renderLibrary() {
     const btnDel = document.createElement('button');
     btnDel.textContent = 'Delete';
     btnDel.addEventListener('click', async () => {
-      rememberDeleted([l]);
-      savedLoops = savedLoops.filter(x => x.id !== l.id);
-      await chrome.storage.local.set({loopify_loops: savedLoops});
-      renderLibrary();
+      let removed;
+      await updateLibrary(cuts => {
+        removed = cuts.filter(cut => cut.id === l.id);
+        return cuts.filter(cut => cut.id !== l.id);
+      });
+      rememberDeleted(removed);
       log('Deleted loop');
     });
     li.appendChild(btnDel);
@@ -577,7 +623,7 @@ async function runSequence(cuts, button) {
   }
   if (!cuts.length) return;
   if (isLooping) btnStopLoop.click();
-  claimTransport();
+  const epoch = claimTransport();
   const controller = new AbortController();
   sequence = controller;
   mashupPlaying = true;
@@ -590,15 +636,15 @@ async function runSequence(cuts, button) {
   let started = false;
   try {
     for (const [index, cut] of queue.entries()) {
-      if (controller.signal.aborted) break;
+      if (controller.signal.aborted || epoch !== transportEpoch) break;
       const access = await getToken();
       if (!access) throw new Error('Connect Spotify to play cuts');
-      if (controller.signal.aborted) break;
+      if (controller.signal.aborted || epoch !== transportEpoch) break;
       sequenceTrackId = cut.trackId;
       const response = await spotifyFetch('https://api.spotify.com/v1/me/player/play', {
         method:'PUT', headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},
         body:JSON.stringify({uris:[cut.uri],position_ms:Math.round(cut.start*1000)})
-      });
+      }, epoch);
       if (!response.ok) throw new Error('Spotify could not play cut ' + (index + 1));
       started = true;
       log('Playing cut ' + (index + 1) + ' of ' + queue.length);
@@ -608,12 +654,15 @@ async function runSequence(cuts, button) {
     log(error.message);
   } finally {
     try {
-      if (started && !['device','handoff'].includes(controller.signal.reason)) {
+      if (started && epoch === transportEpoch && !['device','handoff'].includes(controller.signal.reason)) {
         const access = await getToken();
-        const response = await spotifyFetch('https://api.spotify.com/v1/me/player/pause', {
-          method:'PUT',headers:{Authorization:'Bearer '+access}
-        });
-        if (!response.ok) log('Spotify could not pause at the end of the cut');
+        if (access && epoch === transportEpoch) {
+          const response = await spotifyFetch('https://api.spotify.com/v1/me/player/pause', {
+            method:'PUT',headers:{Authorization:'Bearer '+access}
+          }, epoch);
+          if (!response.ok) log('Spotify could not pause at the end of the cut');
+          else setClock(positionMs(), false);
+        }
       }
     } catch { log('Could not reach Spotify to pause'); }
     sequenceTrackId = null;
@@ -643,17 +692,6 @@ function cryptoRandomId() {
   const arr = new Uint8Array(8);
   crypto.getRandomValues(arr);
   return Array.from(arr).map(b => b.toString(16).padStart(2,'0')).join('');
-}
-
-// Inject player script into active tab to create a controllable device and listen for events
-function injectPlayerScript(token) {
-  chrome.tabs.query({active:true,currentWindow:true}, (tabs) => {
-    if (!tabs[0]) return;
-    chrome.scripting.executeScript({ target:{tabId: tabs[0].id}, files:['player_inject.js'] }, () => {
-      // send token to content script so injected player can use it
-      chrome.tabs.sendMessage(tabs[0].id, { type:'SET_TOKEN', token });
-    });
-  });
 }
 
 let mixerActive = false;
