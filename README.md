@@ -1,6 +1,16 @@
+<div align="center">
+  <img src="docs/site/readme-banner.png" width="100%" alt="Loopify. Hear that part again. Open-source practice deck.">
+</div>
+
 # Loopify
 
-Loopify is a Chrome extension for practicing short sections of music. Mark a phrase as it plays in Spotify, give it a name, and return to it with one keystroke. For recordings on your computer, the local practice player lets you select a region from its waveform and work it up to speed.
+An open-source Chrome practice deck for close listening. Mark a passage in Spotify, save it as a named cut, and recall it from the timeline. For audio on your computer, use the waveform editor and tempo controls to work a section up to speed.
+
+**[Launch site](https://ayushap18.github.io/Loopify/) · [Play the browser demo](https://ayushap18.github.io/Loopify/#demo) · [Download source](https://github.com/ayushap18/Loopify/archive/refs/heads/main.zip)**
+
+| Loop a passage | Organize your cuts | Work up to tempo |
+| --- | --- | --- |
+| Capture in and out points, type exact times, or audition from the start. | Save multiple cuts per track with names, colors, and notes. Back them up as JSON. | Load your own audio, select a waveform region, and practice with pitch-preserving playback. |
 
 ## Choose your workspace
 
@@ -8,7 +18,7 @@ Loopify is a Chrome extension for practicing short sections of music. Mark a phr
 | --- | --- | --- |
 | Spotify deck | Capturing a passage as you hear it, organizing cuts, and playing them in sequence | Open Loopify from the Chrome toolbar on the Spotify web player. Choose **Open deck** before starting a longer session and keep that tab open. |
 | Local practice | Rehearsing a recording at a different speed or selecting boundaries against its waveform | Choose **Local practice** and open an audio file that Chrome can decode. The player processes the file in your browser. |
-| Interactive demo | Exploring the controls before connecting an account | Open [demo.html](demo.html) from a downloaded copy in Chrome. Playback is simulated. |
+| Interactive demo | Exploring the controls before connecting an account | Open the [browser demo](https://ayushap18.github.io/Loopify/#demo) to loop an original sample without an account. |
 
 ## Install and connect
 
@@ -66,6 +76,12 @@ Spotify tokens, saved cuts, and sound preferences use Chrome extension storage. 
 | Spotify connects but playback controls fail | Start playback in Spotify, select the intended device, and check account access. Use **Reconnect** if the session has expired. |
 | A loop ends when the toolbar popup closes | Start the session in **Open deck**. The playback controller runs in the open deck page. |
 | Stereo output asks for a reload | Reload Loopify in `chrome://extensions`, then invoke it from the toolbar on the Spotify tab. |
+
+## Launch site
+
+GitHub Pages publishes the static site from [`docs/`](docs/index.html) on `main`. The updates panel reads recent public commits using the GitHub REST API and links back to GitHub when the feed is unavailable. To preview it locally, serve the `docs` directory with `python3 -m http.server 8000 --directory docs` and open `http://localhost:8000`.
+
+The site uses Pico CSS, Barlow Condensed, and IBM Plex Mono. Their licenses are included with the [site assets](docs/site/). The demo beat and waveform artwork were created for Loopify.
 
 ## License
 
