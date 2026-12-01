@@ -13,6 +13,7 @@ RUNTIME = (
     "background.js",
     "deck.js",
     "editor.js",
+    "shortcuts.js",
     "mixer.html",
     "mixer.js",
     "popup.html",

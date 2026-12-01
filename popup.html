@@ -51,10 +51,15 @@
       <div class="actions"><button id="btnOpenLibrary" aria-expanded="false" aria-controls="libraryArea">Loop library</button><button id="btnCreatePlaylist">Export to playlist</button></div>
     </fieldset>
     <section id="libraryArea" hidden><h2>Saved loops</h2><input id="searchCuts" placeholder="Search tracks, artists or cuts" aria-label="Search saved cuts"><div class="actions"><button id="backup">Export cuts</button><label>Import cuts<input id="restore" type="file" accept=".json"></label><button id="undo" hidden>Undo delete</button></div><ul id="loopList"></ul><p id="emptyLibrary">Your saved loops appear here.</p><div class="actions"><button id="btnPlayMashup">Play Mashup</button><button id="btnClearLibrary">Clear Library</button></div></section>
+    <details id="shortcutHelp"><summary>Keyboard shortcuts</summary>
+      <p><kbd>Space</kbd> play or pause · <kbd>I</kbd> set start · <kbd>O</kbd> set end · <kbd>R</kbd> recall the last loop · <kbd>1–9</kbd> select a saved cut.</p>
+      <p>Focus a cue marker and use the arrow keys to move it by 0.1 seconds. Hold Shift for a 1-second step. Press <kbd>?</kbd> to toggle this guide or <kbd>Esc</kbd> to close it.</p>
+    </details>
     <div id="log" role="log" aria-live="polite"></div>
   </main>
   <script src="deck.js"></script>
   <script src="popup.js"></script>
   <script src="editor.js"></script>
+<script src="shortcuts.js"></script>
 </body>
 </html>

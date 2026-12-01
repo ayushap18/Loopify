@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Loopify for Spotify",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Set and save cue ranges, loop Spotify passages with Premium, and practice local audio with tempo controls.",
   "permissions": [
     "storage",

@@ -546,11 +546,14 @@ function renderTrackCuts() {
   $('#trackCuts').hidden = cuts.length === 0 && !sequence;
   $('#newCut').hidden = $('#earlier').hidden = $('#later').hidden = !editingCut;
   btnSaveLoop.textContent = editingCut ? 'Update cut' : 'Save cut';
+  const focusedCut = document.activeElement?.dataset.cutId;
+  const focusedList = document.activeElement?.parentElement?.id;
   $('#cutList').replaceChildren();
   $('#savedMarkers').replaceChildren();
   cuts.forEach((cut, index) => {
     const button = document.createElement('button');
     button.textContent = (cut.label || 'Cut ' + (index + 1)) + ' · ' + cut.start.toFixed(2) + '–' + cut.end.toFixed(2) + 's';
+    button.dataset.cutId = cut.id;
     button.setAttribute('aria-pressed', String(cut.id === editingCut));
     button.addEventListener('click', () => {
       if (isLooping) btnStopLoop.click();
@@ -565,6 +568,7 @@ function renderTrackCuts() {
     });
     button.style.borderLeft = '4px solid '+(palette[cut.color] || palette.sage);
     $('#cutList').appendChild(button);
+    if (focusedList === 'cutList' && focusedCut === cut.id) button.focus({preventScroll:true});
     if (currentTrack?.duration_ms && !zoomed) {
       const marker = document.createElement('button');
       marker.style.background = palette[cut.color] || palette.sage;
@@ -574,7 +578,9 @@ function renderTrackCuts() {
       marker.style.width = ((cut.end-cut.start)*100000/currentTrack.duration_ms)+'%';
       marker.onpointerdown = e => e.stopPropagation();
       marker.onclick = () => button.click();
+      marker.dataset.cutId = cut.id;
       $('#savedMarkers').appendChild(marker);
+      if (focusedList === 'savedMarkers' && focusedCut === cut.id) marker.focus({preventScroll:true});
     }
   });
 }

@@ -33,7 +33,6 @@ for (const [id,start] of [['#inSec',true],['#outSec',false]]) {
   $(id).onchange = () => {
     const n = $(id).valueAsNumber;
     if (Number.isFinite(n)) setBoundary(start,n);
-    $(id).blur();
     updateStartEndUI();
   };
 }
@@ -83,13 +82,7 @@ $('#restore').onchange = async event => {
   } catch(error) { log(error.message); }
   finally { event.target.value = ''; }
 };
-document.addEventListener('keydown',event=>{
-  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('input,textarea,select,[contenteditable],button,a,summary,[role="slider"]')) return;
-  const key = event.key.toLowerCase();
-  const target = {' ':'#playPause',i:'#btnSetStart',o:'#btnSetEnd',r:'#reloop'}[key];
-  if (target) { event.preventDefault(); $(target).click(); }
-  else if (/^[1-9]$/.test(key)) $('#cutList').children[Number(key)-1]?.click();
-});
+
 const storageEvents = chrome.storage.onChanged;
 storageEvents?.addListener((changes,area)=>{
   if (area === 'local' && changes.loopify_loops) {
