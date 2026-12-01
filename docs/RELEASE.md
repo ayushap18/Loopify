@@ -3,7 +3,7 @@
 Build the extension from the repository root with Python 3.9 or later:
 
 ```sh
-python3 scripts/package_extension.py docs/downloads/Loopify-1.1.0.zip
+python3 scripts/package_extension.py docs/downloads/Loopify-1.1.1.zip
 ```
 
 The script produces a deterministic ZIP, validates its entries, and prints a SHA-256 checksum. The archive has `manifest.json` at its root. It includes the extension runtime, icons, quick start, and license. Update the version in `manifest.json`, rebuild the ZIP, and update the website and README download links together.

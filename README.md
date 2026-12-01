@@ -6,7 +6,7 @@
 
 An open-source Chrome practice deck for close listening. Mark a passage in Spotify, save it as a named cut, and recall it from the timeline. For audio on your computer, use the waveform editor and tempo controls to work a section up to speed.
 
-**[Launch site](https://ayushap18.github.io/Loopify/) · [Play the browser demo](https://ayushap18.github.io/Loopify/#demo) · [Setup guide with screenshots](https://ayushap18.github.io/Loopify/guide.html) · [Download extension ZIP](https://ayushap18.github.io/Loopify/downloads/Loopify-1.1.0.zip)**
+**[Launch site](https://ayushap18.github.io/Loopify/) · [Play the browser demo](https://ayushap18.github.io/Loopify/#demo) · [Setup guide with screenshots](https://ayushap18.github.io/Loopify/guide.html) · [Download extension ZIP](https://ayushap18.github.io/Loopify/downloads/Loopify-1.1.1.zip)**
 
 | Loop a passage | Organize your cuts | Work up to tempo |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ An open-source Chrome practice deck for close listening. Mark a passage in Spoti
 
 The [illustrated setup guide](https://ayushap18.github.io/Loopify/guide.html) walks through downloading, loading the extension, connecting Spotify, and saving your first cut.
 
-1. Download and extract the [extension ZIP](https://ayushap18.github.io/Loopify/downloads/Loopify-1.1.0.zip). Keep the extension folder in a permanent location. Chrome can assign a different extension ID if you move an unpacked extension.
+1. Download and extract the [extension ZIP](https://ayushap18.github.io/Loopify/downloads/Loopify-1.1.1.zip). Keep the extension folder in a permanent location. Chrome can assign a different extension ID if you move an unpacked extension.
 2. In Chrome 116 or later, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**. Select the directory containing [manifest.json](manifest.json).
 3. For your own Spotify integration, create a Web API app in the Spotify Developer Dashboard and set `CLIENT_ID` in [background.js](background.js) to its public client ID. Copy the extension ID from Chrome and register the exact redirect URI shown below in that Spotify app. Save the settings, then reload Loopify in Chrome. Authentication uses OAuth with PKCE and requires only the public client ID.
 4. With a Spotify Premium account and an active playback device, play a track in the Spotify web player. Open Loopify and select **Connect Spotify**. For a development-mode app, check that the listening account has access in the app dashboard. [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
