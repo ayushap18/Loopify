@@ -6,7 +6,7 @@
 
 An open-source Chrome practice deck for close listening. Mark a passage in Spotify, save it as a named cut, and recall it from the timeline. For audio on your computer, use the waveform editor and tempo controls to work a section up to speed.
 
-**[Launch site](https://ayushap18.github.io/Loopify/) · [Play the browser demo](https://ayushap18.github.io/Loopify/#demo) · [Download source](https://github.com/ayushap18/Loopify/archive/refs/heads/main.zip)**
+**[Launch site](https://ayushap18.github.io/Loopify/) · [Play the browser demo](https://ayushap18.github.io/Loopify/#demo) · [Setup guide with screenshots](https://ayushap18.github.io/Loopify/guide.html) · [Download source](https://github.com/ayushap18/Loopify/archive/refs/heads/main.zip)**
 
 | Loop a passage | Organize your cuts | Work up to tempo |
 | --- | --- | --- |
@@ -21,6 +21,8 @@ An open-source Chrome practice deck for close listening. Mark a passage in Spoti
 | Interactive demo | Exploring the controls before connecting an account | Open the [browser demo](https://ayushap18.github.io/Loopify/#demo) to loop an original sample without an account. |
 
 ## Install and connect
+
+The [illustrated setup guide](https://ayushap18.github.io/Loopify/guide.html) walks through downloading, loading the extension, connecting Spotify, and saving your first cut.
 
 1. Download the repository or run `git clone https://github.com/ayushap18/Loopify.git`. Keep the extension folder in a permanent location. Chrome can assign a different extension ID if you move an unpacked extension.
 2. In Chrome 116 or later, open `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**. Select the directory containing [manifest.json](manifest.json).

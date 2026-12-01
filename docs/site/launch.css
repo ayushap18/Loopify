@@ -139,7 +139,7 @@ footer.shell { display: flex; justify-content: space-between; align-items: cente
   .shell { width: calc(100% - 2rem); }
   .site-header nav { min-height: 58px; gap: .55rem; }
   .nav-links, footer div { gap: .8rem; }
-  .nav-install { display: none; }
+  .nav-install, .nav-workflow { display: none; }
   .hero { min-height: 0; padding-top: clamp(190px, 47vw, 285px); }
   .hero-photo { inset: 0 -1rem auto; height: clamp(310px, 74vw, 450px); }
   .hero-photo img { object-position: right 33%; }

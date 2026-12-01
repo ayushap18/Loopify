@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100f0d">
+  <meta name="description" content="A screenshot guide to downloading, installing and using the Loopify Chrome extension.">
+  <title>Setup &amp; user guide | Loopify</title>
+  <link rel="icon" href="site/mark.png?v=radio">
+  <link rel="stylesheet" href="site/pico.min.css">
+  <link rel="stylesheet" href="site/launch.css?v=guide">
+  <link rel="stylesheet" href="site/guide.css">
+</head>
+<body class="guide-home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="shell" aria-label="Main navigation">
+      <a class="brand" href="./"><img src="site/mark.png?v=radio" width="30" height="30" alt="">Loopify</a>
+      <div class="nav-links"><a href="./#demo">The deck</a><a href="guide.html" aria-current="page">Setup guide</a><a class="nav-source" href="https://github.com/ayushap18/Loopify">GitHub</a></div>
+      <a class="nav-install" href="#download">Get Loopify</a>
+    </nav>
+  </header>
+  <main id="main" class="shell guide">
+    <header class="guide-intro">
+      <p class="eyebrow">Loopify for Chrome</p>
+      <h1>Setup &amp; user guide</h1>
+      <p class="lede">Load the extension, make your first loop, and save the cuts you want to come back to.</p>
+      <nav class="guide-index" aria-label="Guide steps">
+        <a href="#download">Download</a><a href="#install">Install</a><a href="#spotify">Connect Spotify</a><a href="#first-cut">Make a cut</a><a href="#library">Recall cuts</a><a href="#local">Local practice</a>
+      </nav>
+    </header>
+    <div class="guide-steps">
+      <section id="download" class="guide-step" aria-labelledby="download-title">
+        <div>
+          <p class="eyebrow">Step 1</p><h2 id="download-title">Download and unzip</h2>
+          <ol>
+            <li>Select <strong>Download ZIP</strong> below. It downloads the current source from GitHub.</li>
+            <li>Extract the ZIP and open the <code>Loopify-main</code> folder. Check that <code>manifest.json</code> is inside it.</li>
+            <li>Move the extracted folder to a permanent location before installing it. Keep that folder in place while Chrome uses it.</li>
+          </ol>
+          <a role="button" href="https://github.com/ayushap18/Loopify/archive/refs/heads/main.zip">Download ZIP</a>
+        </div>
+        <figure><a href="site/guide/download.png"><img loading="lazy" src="site/guide/download.png" alt="Loopify website installation section showing the orange Download ZIP button"></a><figcaption>Download ZIP on the Loopify launch site.</figcaption></figure>
+      </section>
+      <section id="install" class="guide-step" aria-labelledby="install-title">
+        <div>
+          <p class="eyebrow">Step 2</p><h2 id="install-title">Load it in Chrome</h2>
+          <ol>
+            <li>Use Chrome 116 or later. Enter <code>chrome://extensions</code> in the address bar.</li>
+            <li>Turn on <strong>Developer mode</strong> in the top right. Select <strong>Load unpacked</strong>.</li>
+            <li>Choose the extracted folder containing <code>manifest.json</code>. Loopify appears on the Extensions page.</li>
+            <li>Open the puzzle-piece menu in the Chrome toolbar and pin <strong>Loopify for Spotify</strong> for quick access.</li>
+          </ol>
+          <p>For your own audio files, open the toolbar extension and choose <strong>Local practice</strong>. The Spotify setup applies to the Spotify deck.</p>
+        </div>
+        <figure><a href="site/guide/chrome-extensions.png"><img loading="lazy" src="site/guide/chrome-extensions.png" alt="Chrome Extensions screen with Developer mode enabled and Load unpacked visible"></a><figcaption>Chrome exposes Load unpacked when Developer mode is on.</figcaption></figure>
+      </section>
+      <section id="spotify" class="guide-step" aria-labelledby="spotify-title">
+        <div>
+          <p class="eyebrow">Step 3 · Spotify deck</p><h2 id="spotify-title">Connect your Spotify account</h2>
+          <p>You’ll need Spotify Premium, a Spotify developer app, and an active playback device.</p>
+          <ol>
+            <li>Create or open your app in the <a href="https://developer.spotify.com/dashboard">Spotify Developer Dashboard</a>. Copy its public <strong>Client ID</strong>.</li>
+            <li>In the extracted Loopify folder, open <code>background.js</code> in a text editor. Replace the <code>CLIENT_ID</code> value with your public client ID. OAuth uses PKCE and requires the client ID.</li>
+            <li>Copy Loopify’s extension ID from <code>chrome://extensions</code>. Replace <code>YOUR_EXTENSION_ID</code> in the callback below. Add the finished URL to your Spotify app’s <strong>Redirect URIs</strong> and save.</li>
+            <li>If the app is in Development mode, make sure the listening account has access in the dashboard. Reload Loopify from <code>chrome://extensions</code> after editing its files.</li>
+            <li>In the <a href="https://open.spotify.com/">Spotify web player</a>, start a track on the device you want to control. Open Loopify from the toolbar and select <strong>Connect Spotify</strong>. Approve access, then select <strong>Open deck</strong> for a tab you can keep open during practice.</li>
+          </ol>
+          <pre><code>https://YOUR_EXTENSION_ID.chromiumapp.org/spotify_callback</code></pre>
+        </div>
+        <figure><a href="site/guide/connect.png"><img loading="lazy" src="site/guide/connect.png" alt="Loopify deck before connection, showing Open deck, Local practice, and Connect Spotify"></a><figcaption>The Loopify toolbar view before connection.</figcaption></figure>
+      </section>
+      <section id="first-cut" class="guide-step" aria-labelledby="cut-title">
+        <div>
+          <p class="eyebrow">Step 4</p><h2 id="cut-title">Mark and save a cut</h2>
+          <ol>
+            <li>Play the track you want to practice. When the passage starts, press <strong>Set start</strong>. Press <strong>Set end</strong> when it ends. You can also drag a range on the track ruler.</li>
+            <li>Open <strong>Edit cut</strong> to enter precise times, name the cut, or add a note. Use <strong>Audition from start</strong> to check your boundary.</li>
+            <li>Press <strong>Start loop</strong> to repeat the passage, then <strong>Save cut</strong> to keep it. Use <strong>Stop</strong> to stop repeating, or <strong>Pause</strong> to pause playback.</li>
+            <li>Use <strong>New cut</strong> after selecting an existing cut to start a separate range. Repeat for every passage you want to keep.</li>
+          </ol>
+          <p>With the deck focused, <kbd>I</kbd> sets the start, <kbd>O</kbd> sets the end, and <kbd>Space</kbd> plays or pauses. Spotify seek timing depends on the active device and connection.</p>
+        </div>
+        <figure><a href="site/guide/spotify-deck.png"><img loading="lazy" src="site/guide/spotify-deck.png" alt="Loopify demo deck with an active range and the Edit cut panel open"></a><figcaption>Demo deck with example markers and an editable cut name.</figcaption></figure>
+      </section>
+      <section id="library" class="guide-step" aria-labelledby="library-title">
+        <div>
+          <p class="eyebrow">Step 5</p><h2 id="library-title">Return to saved cuts</h2>
+          <ol>
+            <li>Choose a saved range on the ruler or under <strong>Cuts in this track</strong>. Keys <kbd>1</kbd>–<kbd>9</kbd> select the corresponding cut while the deck has focus.</li>
+            <li>Use <strong>Start loop</strong> for the selected cut or <strong>Play cuts</strong> to play the saved sections in order. Use <strong>Move earlier</strong> and <strong>Move later</strong> to change the sequence.</li>
+            <li>Open <strong>Loop library</strong> to find cuts across tracks. Use <strong>Export cuts</strong> for a JSON backup and <strong>Import cuts</strong> to merge it into another installation.</li>
+          </ol>
+        </div>
+        <figure><a href="site/guide/saved-cuts.png"><img loading="lazy" src="site/guide/saved-cuts.png" alt="Cuts in this track panel with saved ranges and the Play cuts button"></a><figcaption>Select an individual cut or play the saved sequence.</figcaption></figure>
+      </section>
+      <section id="local" class="guide-step" aria-labelledby="local-title">
+        <div>
+          <p class="eyebrow">Step 6 · Local audio</p><h2 id="local-title">Practice with your own file</h2>
+          <ol>
+            <li>Open <strong>Local practice</strong> from Loopify. Select an audio file from your computer.</li>
+            <li>Drag on the waveform to choose a region, or type in <strong>Start</strong> and <strong>End</strong>. For beat snapping, enter the tempo and the time of a known beat, then enable <strong>Snap to beat</strong>.</li>
+            <li>Set <strong>Practice speed</strong>, then select <strong>Play region on repeat</strong>. Turn on the speed ramp if you want each repeat to bring you closer to normal speed.</li>
+          </ol>
+          <p>Local audio is processed in your browser. It works without a Spotify account.</p>
+        </div>
+        <figure><a href="site/guide/local-practice.png"><img loading="lazy" src="site/guide/local-practice.png" alt="Local practice player showing a real waveform, selected region, tempo, and speed controls"></a><figcaption>Local practice with a Loopify sample loaded.</figcaption></figure>
+      </section>
+    </div>
+    <section class="guide-help" aria-labelledby="help-title">
+      <p class="eyebrow">Troubleshooting</p><h2 id="help-title">If something gets stuck</h2>
+      <details><summary>Chrome says the manifest is missing</summary><p>Extract the ZIP first. Select the folder that directly contains <code>manifest.json</code>, which may be one level below the folder created by your unzip tool.</p></details>
+      <details><summary>Spotify’s authorization page fails to load</summary><p>Check that the client ID and callback URI belong to the same developer app. Copy the extension ID from the current Chrome installation and match the full redirect URI, including <code>/spotify_callback</code>. Save the dashboard settings and reload the extension.</p></details>
+      <details><summary>The deck connects but can’t control playback</summary><p>Start the track directly in Spotify to activate the intended device, then use <strong>Refresh track</strong>. Check account access in the developer dashboard if you are using Development mode.</p></details>
+      <details><summary>How do I use stereo output?</summary><p>Open Loopify from the toolbar while the Spotify web tab is active. Expand <strong>Stereo output</strong>, choose <strong>Enable mixer</strong>, and adjust Left and Right. <strong>Reset to 100%</strong> restores both gains and <strong>Bypass mixer</strong> restores normal tab output. Playback on a separate Spotify Connect device uses that device’s audio path.</p></details>
+    </section>
+  </main>
+  <footer class="shell"><a class="brand" href="./"><img src="site/mark.png?v=radio" width="25" height="25" alt="">Loopify</a><div><a href="https://github.com/ayushap18/Loopify#readme">Readme</a><a href="https://github.com/ayushap18/Loopify/issues">Issues</a></div></footer>
+</body>
+</html>

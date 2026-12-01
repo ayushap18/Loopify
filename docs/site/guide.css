@@ -1,0 +1,22 @@
+.guide-intro { padding: clamp(2.5rem, 6vw, 5.25rem) 0 2rem; }
+.guide-intro h1 { font-size: clamp(3.4rem, 9vw, 8rem); max-width: 13ch; }
+.guide-intro .lede { max-width: 36rem; }
+.guide-index { display: flex; flex-wrap: wrap; gap: .55rem 1.35rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.guide-index a { color: var(--accent); font: .83rem/1.5 var(--mono); }
+.guide-step, .guide-help { border-top: 1px solid var(--line); padding: 2rem 0; scroll-margin-top: 1rem; }
+.guide-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .88fr); gap: 1.25rem clamp(1.5rem, 5vw, 4.5rem); align-items: start; }
+.guide h2 { font-size: clamp(2.35rem, 5vw, 4rem); line-height: .98; margin-bottom: .85rem; }
+.guide li { margin-bottom: .65rem; }
+.guide figure { min-width: 0; margin: 0; }
+.guide figure a { display: block; background: #171310; border: 1px solid var(--line); }
+.guide figure img { display: block; width: 100%; max-height: 505px; object-fit: contain; }
+.guide figcaption { color: var(--dim); margin-top: .55rem; font: .78rem/1.4 var(--mono); }
+.guide-help { padding-bottom: 3rem; }
+.guide-help details { max-width: 54rem; }
+@media (max-width: 760px) {
+  .guide-step { grid-template-columns: minmax(0, 1fr); }
+  .guide figure { max-width: 540px; }
+}
+@media (max-width: 365px) {
+  .guide-home .nav-source { display: none; }
+}
